@@ -1,0 +1,5 @@
+flint-arb (2.8.1-1) UNRELEASED; urgency=medium
+
+  * Initial release. (Closes: #797822) 
+
+ -- Julien Puydt <julien.puydt@laposte.net>  Sun, 17 Jan 2016 21:11:23 +0100
