@@ -1,5 +1,7 @@
 flint-arb (2.8.1-1) unstable; urgency=medium
 
-  * Initial release. (Closes: #797822) 
+  * Initial release. (Closes: #797822)
+  * Push standards-version up to 3.9.7
+  * Fix Vcs-* fields
 
- -- Julien Puydt <julien.puydt@laposte.net>  Mon, 18 Jan 2016 11:59:00 +0100
+ -- Julien Puydt <julien.puydt@laposte.net>  Sun, 17 Apr 2016 21:48:37 +0200

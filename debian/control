@@ -5,9 +5,9 @@ Maintainer: Debian Science Maintainers <debian-science-maintainers@lists.alioth.
 Uploaders: Julien Puydt <julien.puydt@laposte.net>
 Homepage: https://github.com/fredrik-johansson/arb
 Build-Depends: debhelper (>= 9), libflint-dev, libgmp-dev, libmpfr-dev
-Standards-Version: 3.9.6
-Vcs-Browser: http://anonscm.debian.org/gitweb/?p=debian-science/packages/arb.git
-Vcs-Git: git://anonscm.debian.org/debian-science/packages/arb
+Standards-Version: 3.9.7
+Vcs-Browser: https://anonscm.debian.org/cgit/debian-science/packages/flint-arb.git
+Vcs-Git: https://anonscm.debian.org/git/debian-science/packages/flint-arb.git
 
 Package: libflint-arb1
 Section: libs
