@@ -1,3 +1,10 @@
+flint-arb (2.8.1-2) unstable; urgency=medium
+
+  * Team upload.
+  * New patch flint_incldues.patch to fix flint includes.
+
+ -- Tobias Hansen <thansen@debian.org>  Mon, 01 Aug 2016 17:57:17 +0100
+
 flint-arb (2.8.1-1) unstable; urgency=medium
 
   * Initial release. (Closes: #797822)
