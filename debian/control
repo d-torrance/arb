@@ -24,6 +24,7 @@ Description: C library for arbitrary-precision ball arithmetic, shared library
 Package: libflint-arb-dev
 Section: libdevel
 Architecture: any
+Multi-Arch: same
 Depends: ${misc:Depends}, libflint-arb1 (= ${binary:Version})
 Description: C library for arbitrary-precision ball arithmetic, dev. files
  FLINT-ARB is a C library for high-performance arbitrary-precision
@@ -36,6 +37,7 @@ Description: C library for arbitrary-precision ball arithmetic, dev. files
 Package: libflint-arb-doc
 Section: doc
 Architecture: all
+Multi-Arch: foreign
 Depends: ${misc:Depends}
 Description: C library for arbitrary-precision ball arithmetic, documentation
  FLINT-ARB is a C library for high-performance arbitrary-precision
