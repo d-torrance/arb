@@ -14,4 +14,4 @@ override_dh_auto_configure:
 	sed -i Makefile -e "s/-larb/-lflint-arb/g"
 
 override_dh_auto_build:
-	dh_auto_build --parallel -- $(MAKE_OVERRIDE)
+	dh_auto_build -- $(MAKE_OVERRIDE)
