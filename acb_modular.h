@@ -1,31 +1,19 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2014 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #ifndef ACB_MODULAR_H
 #define ACB_MODULAR_H
 
+#include <stdio.h>
+#include "flint/fmpz_poly.h"
 #include "acb.h"
 
 #ifdef __cplusplus
@@ -90,13 +78,19 @@ psl2z_one(psl2z_t g)
 }
 
 static __inline__ void
+psl2z_fprint(FILE * file, const psl2z_t g)
+{
+    flint_fprintf(file, "[");
+    fmpz_fprint(file, &g->a); flint_fprintf(file, " ");
+    fmpz_fprint(file, &g->b); flint_fprintf(file, "; ");
+    fmpz_fprint(file, &g->c); flint_fprintf(file, " ");
+    fmpz_fprint(file, &g->d); flint_fprintf(file, "]");
+}
+
+static __inline__ void
 psl2z_print(const psl2z_t g)
 {
-    flint_printf("[");
-    fmpz_print(&g->a); flint_printf(" ");
-    fmpz_print(&g->b); flint_printf("; ");
-    fmpz_print(&g->c); flint_printf(" ");
-    fmpz_print(&g->d); flint_printf("]");
+    psl2z_fprint(stdout, g);
 }
 
 static __inline__ int

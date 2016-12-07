@@ -1,29 +1,17 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2013 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "acb_poly.h"
+
+ARB_DLL extern slong acb_poly_newton_exp_cutoff;
 
 int main()
 {
@@ -35,19 +23,24 @@ int main()
 
     flint_randinit(state);
 
-    for (iter = 0; iter < 10000; iter++)
+    for (iter = 0; iter < 10000 * arb_test_multiplier(); iter++)
     {
         slong m, n, bits1, bits2, bits3;
         acb_poly_t a, b, c, d;
 
-        bits1 = 2 + n_randint(state, 200);
-        bits2 = 2 + n_randint(state, 200);
-        bits3 = 2 + n_randint(state, 200);
+        bits1 = 2 + n_randint(state, 100);
+        bits2 = 2 + n_randint(state, 100);
+        bits3 = 2 + n_randint(state, 100);
+
+        if (iter > 1000)
+        {
+            acb_poly_newton_exp_cutoff = 5 + n_randint(state, 50);
+        }
 
         if (n_randint(state, 100) == 0)
         {
-            m = 1 + n_randint(state, 400);
-            n = 1 + n_randint(state, 400);
+            m = 1 + n_randint(state, 100);
+            n = 1 + n_randint(state, 100);
         }
         else
         {
@@ -60,8 +53,8 @@ int main()
         acb_poly_init(c);
         acb_poly_init(d);
 
-        acb_poly_randtest(a, state, m, bits1, 10);
-        acb_poly_randtest(b, state, m, bits1, 10);
+        acb_poly_randtest(a, state, m, bits1, 5);
+        acb_poly_randtest(b, state, m, bits1, 5);
 
         acb_poly_randtest(c, state, 1 + n_randint(state, 300), bits1, 10);
         acb_poly_randtest(d, state, 1 + n_randint(state, 300), bits1, 10);

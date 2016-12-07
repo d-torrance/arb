@@ -3,10 +3,12 @@
 Arb is a C library for arbitrary-precision interval arithmetic.
 It has full support for both real and complex numbers.
 The library is thread-safe, portable, and extensively tested.
+Arb is free software distributed under the
+GNU Lesser General Public License (LGPL), version 2.1 or later.
 
 ![arb logo](http://fredrikj.net/blog/2015/01/arb-2-5-0-released/arbtext.png)
 
-Documentation: http://fredrikj.net/arb/
+Documentation: http://arblib.org
 
 Development updates: http://fredrikj.net/blog/
 
@@ -14,6 +16,8 @@ Author: Fredrik Johansson <fredrik.johansson@gmail.com>
 
 Bug reports, feature requests and other comments are welcome
 in private communication, on the GitHub issue tracker, or on the FLINT mailing list <flint-devel@googlegroups.com>.
+
+[![Build Status](https://travis-ci.org/fredrik-johansson/arb.svg?branch=master)](https://travis-ci.org/fredrik-johansson/arb)
 
 ## Code example
 
@@ -66,7 +70,7 @@ can rely on Arb's automatic error bound tracking to get an output
 that is guaranteed to be accurate -- no error analysis
 needs to be done by the user.
 
-For several other example programs, see: http://fredrikj.net/arb/examples.html
+For more example programs, see: http://arblib.org/examples.html
 
 ## General features
 
@@ -90,7 +94,7 @@ rudimentary functionality for rigorous calculus based on AD
 
 Arb can compute a wide range of transcendental and special functions,
 including the gamma function, polygamma functions,
-Riemann zeta and Hurwitz zeta function, polylogarithm,
+Riemann zeta and Hurwitz zeta function, Dirichlet L-functions, polylogarithm,
 error function, Gauss hypergeometric function 2F1, confluent
 hypergeometric functions, Bessel functions, Airy functions,
 Legendre functions and other orthogonal polynomials,
@@ -123,12 +127,12 @@ the complex number `z = 5^(1/2) + 7^(1/2)i`, to a given
 number of decimal digits (Arb 2.8-git and mpmath 0.19 on
 an 1.90 GHz Intel i5-4300U, Mathematica 9.0 on a 3.07 GHz Intel Xeon X5675).
 
-| Digits  | Mathematica |     mpmath |      Arb  |
-| -------:|:------------|:-----------|:----------|
-|      10 |     0.00066 |    0.00090 |   0.00011 |
-|     100 |     0.0039  |    0.0017  |   0.00075 |
-|    1000 |     0.23    |    1.5     |   0.019   |
-|   10000 |     42.6    |    98      |   1.2     |
+| Digits  | Mathematica |     mpmath |      Arb   |
+| -------:|:------------|:-----------|:-----------|
+|      10 |     0.00066 |    0.00065 |   0.000071 |
+|     100 |     0.0039  |    0.0012  |   0.00048  |
+|    1000 |     0.23    |    1.2     |   0.0093   |
+|   10000 |     42.6    |    84      |   0.56     |
 
 ## Dependencies, installation, and interfaces
 
@@ -136,16 +140,25 @@ Arb depends on FLINT (http://flintlib.org/), either
 GMP (http://gmplib.org) or MPIR (http://mpir.org),
 and MPFR (http://mpfr.org). 
 
-See http://fredrikj.net/arb/setup.html for instructions
+See http://arblib.org/setup.html for instructions
 on building and installing Arb directly from the source code.
 Arb might also be available (or coming soon) as a package for
 your Linux distribution.
 
-SageMath <http://sagemath.org/> will include Arb as a standard package
-in an upcoming version, including a high-level Python interface
-to Arb as part of the SageMath standard library.
+SageMath (<http://sagemath.org/>) includes Arb as a standard package
+and contains a high-level Python interface. See the SageMath documentation
+for RealBallField (http://doc.sagemath.org/html/en/reference/rings_numerical/sage/rings/real_arb.html)
+and ComplexBallField (http://doc.sagemath.org/html/en/reference/rings_numerical/sage/rings/complex_arb.html).
 
-Nemo <http://nemocas.org/> is a computer algebra package for
+Nemo (<http://nemocas.org/>) is a computer algebra package for
 the Julia programming language which includes a high-level
 Julia interface to Arb. The Nemo installation script will
 create a local installation of Arb along with other dependencies.
+
+An experimental standalone Python interface to FLINT and Arb is also available
+(<https://github.com/fredrik-johansson/python-flint>).
+
+A separate wrapper of transcendental functions for use with the
+C99 `complex double` type is available
+(<https://github.com/fredrik-johansson/arbcmath>).
+

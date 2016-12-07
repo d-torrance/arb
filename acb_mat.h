@@ -1,27 +1,13 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2012 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #ifndef ACB_MAT_H
 #define ACB_MAT_H
@@ -32,10 +18,11 @@
 #define ACB_MAT_INLINE static __inline__
 #endif
 
+#include <stdio.h>
+#include "flint/fmpz_mat.h"
+#include "flint/fmpq_mat.h"
 #include "arb.h"
 #include "acb.h"
-#include "fmpz_mat.h"
-#include "fmpq_mat.h"
 #include "arb_mat.h"
 #include "acb_poly.h"
 
@@ -99,7 +86,13 @@ void acb_mat_randtest(acb_mat_t mat, flint_rand_t state, slong prec, slong mag_b
 
 /* I/O */
 
-void acb_mat_printd(const acb_mat_t mat, slong digits);
+void acb_mat_fprintd(FILE * file, const acb_mat_t mat, slong digits);
+
+ACB_MAT_INLINE void
+acb_mat_printd(const acb_mat_t mat, slong digits)
+{
+    acb_mat_fprintd(stdout, mat, digits);
+}
 
 /* Comparisons */
 
@@ -119,6 +112,18 @@ int acb_mat_contains_fmpz_mat(const acb_mat_t mat1, const fmpz_mat_t mat2);
 
 int acb_mat_is_real(const acb_mat_t mat);
 
+ACB_MAT_INLINE int
+acb_mat_is_empty(const acb_mat_t mat)
+{
+    return (mat->r == 0) || (mat->c == 0);
+}
+
+ACB_MAT_INLINE int
+acb_mat_is_square(const acb_mat_t mat)
+{
+    return (mat->r == mat->c);
+}
+
 /* Special matrices */
 
 void acb_mat_zero(acb_mat_t mat);
@@ -131,6 +136,10 @@ void acb_mat_transpose(acb_mat_t mat1, const acb_mat_t mat2);
 
 void acb_mat_bound_inf_norm(mag_t b, const acb_mat_t A);
 
+void acb_mat_frobenius_norm(arb_t res, const acb_mat_t A, slong prec);
+
+void acb_mat_bound_frobenius_norm(mag_t b, const acb_mat_t A);
+
 /* Arithmetic */
 
 void acb_mat_neg(acb_mat_t dest, const acb_mat_t src);
@@ -140,6 +149,8 @@ void acb_mat_add(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slon
 void acb_mat_sub(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec);
 
 void acb_mat_mul(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec);
+
+void acb_mat_mul_entrywise(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec);
 
 void acb_mat_sqr(acb_mat_t res, const acb_mat_t mat, slong prec);
 
@@ -316,6 +327,8 @@ void acb_mat_det(acb_t det, const acb_mat_t A, slong prec);
 
 /* Special functions */
 
+void acb_mat_exp_taylor_sum(acb_mat_t S, const acb_mat_t A, slong N, slong prec);
+
 void acb_mat_exp(acb_mat_t B, const acb_mat_t A, slong prec);
 
 void _acb_mat_charpoly(acb_ptr cp, const acb_mat_t mat, slong prec);
@@ -323,6 +336,12 @@ void _acb_mat_charpoly(acb_ptr cp, const acb_mat_t mat, slong prec);
 void acb_mat_charpoly(acb_poly_t cp, const acb_mat_t mat, slong prec);
 
 void acb_mat_trace(acb_t trace, const acb_mat_t mat, slong prec);
+
+ACB_MAT_INLINE slong
+acb_mat_allocated_bytes(const acb_mat_t x)
+{
+    return _acb_vec_allocated_bytes(x->entries, x->r * x->c) + x->r * sizeof(acb_ptr);
+}
 
 #ifdef __cplusplus
 }

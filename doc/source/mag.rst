@@ -58,6 +58,12 @@ Memory management
 
     Clears a vector of length *n*.
 
+.. function:: slong mag_allocated_bytes(const mag_t x)
+
+    Returns the total number of bytes heap-allocated internally by this object.
+    The count excludes the size of the structure itself. Add
+    ``sizeof(mag_struct)`` to get the size of the object as a whole.
+
 Special values
 -------------------------------------------------------------------------------
 
@@ -120,6 +126,10 @@ Input and output
 
     Prints *x* to standard output.
 
+.. function:: void mag_fprint(FILE * file, const mag_t x)
+
+    Prints *x* to the stream *file*.
+
 Random generation
 -------------------------------------------------------------------------------
 
@@ -161,6 +171,10 @@ Conversions
 
     Sets *y* exactly to *x*. Assumes that no overflow occurs.
 
+.. function:: double mag_get_d(const mag_t x)
+
+    Returns a *double* giving an upper bound for *x*.
+
 .. function:: void mag_set_ui_lower(mag_t z, ulong x)
 
 .. function:: void mag_set_fmpz_lower(mag_t z, const fmpz_t x)
@@ -190,6 +204,8 @@ Arithmetic
 
 .. function:: void mag_add(mag_t z, const mag_t x, const mag_t y)
 
+.. function:: void mag_add_ui(mag_t z, const mag_t x, ulong y)
+
     Sets *z* to an upper bound for `x + y`.
 
 .. function:: void mag_addmul(mag_t z, const mag_t x, const mag_t y)
@@ -199,6 +215,10 @@ Arithmetic
 .. function:: void mag_add_2exp_fmpz(mag_t z, const mag_t x, const fmpz_t e)
 
     Sets *z* to an upper bound for `x + 2^e`.
+
+.. function:: void mag_add_ui_2exp_si(mag_t z, const mag_t x, ulong y, slong e)
+
+    Sets *z* to an upper bound for `x + y 2^e`.
 
 .. function:: void mag_div(mag_t z, const mag_t x, const mag_t y)
 
@@ -219,6 +239,10 @@ Arithmetic
 .. function:: void mag_add_lower(mag_t z, const mag_t x, const mag_t y)
 
     Sets *z* to a lower bound for `x + y`.
+
+.. function:: void mag_sub(mag_t z, const mag_t x, const mag_t y)
+
+    Sets *z* to an upper bound for `\max(x-y, 0)`.
 
 .. function:: void mag_sub_lower(mag_t z, const mag_t x, const mag_t y)
 
@@ -304,6 +328,12 @@ Powers and logarithms
 
     Sets *z* to an upper bound for `\exp(x)`.
 
+.. function:: void mag_expinv(mag_t z, const mag_t x)
+
+    Sets *z* to an upper bound for `\exp(-x)`. As currently implemented,
+    the bound is computed crudely by rounding *x* down to an integer
+    before approximating the exponential.
+
 .. function:: void mag_expm1(mag_t z, const mag_t x)
 
     Sets *z* to an upper bound for `\exp(x) - 1`. The bound is computed
@@ -323,6 +353,10 @@ Powers and logarithms
 
 Special functions
 -------------------------------------------------------------------------------
+
+.. function:: void mag_const_pi(mag_t z)
+
+    Sets *z* to an upper bound for `\pi`.
 
 .. function:: void mag_fac_ui(mag_t z, ulong n)
 
@@ -385,4 +419,16 @@ Special functions
 
         \left( \frac{\log(k+1)}{\log(k)} \right)^d \le
             \left(1 + \frac{1}{k \log(k)}\right)^d.
+
+.. function:: void mag_hurwitz_zeta_uiui(mag_t res, ulong s, ulong a)
+
+    Sets *res* to an upper bound for `\zeta(s,a) = \sum_{k=0}^{\infty} (k+a)^{-s}`.
+    We use the formula
+
+    .. math ::
+
+        \zeta(s,a) \le \frac{1}{a^s} + \frac{1}{(s-1) a^{s-1}}
+
+    which is obtained by estimating the sum by an integral.
+    If `s \le 1` or `a = 0`, the bound is infinite.
 

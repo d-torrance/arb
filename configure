@@ -9,9 +9,9 @@
 #
 # arb     => soname
 # 2.7.0   => 0.0.0
-ARB_MAJOR=1
-ARB_MINOR=1
-ARB_PATCH=1
+ARB_MAJOR=2
+ARB_MINOR=0
+ARB_PATCH=0
 
 PREFIX="/usr/local"
 GMP_DIR="/usr/local"
@@ -263,8 +263,15 @@ else
 fi
 
 if [ -d "${FLINT_INC_DIR}/flint" ]; then
-   FLINT_INC_DIR="${FLINT_INC_DIR}/flint"
+   FLINT_INC_DIR="${FLINT_INC_DIR}"
+elif [ -f "${FLINT_INC_DIR}/flint.h" ]; then
+   mkdir -p build/include
+   ln -sf ${FLINT_INC_DIR} build/include/flint
+   FLINT_INC_DIR="${PWD}/build/include"
 fi
+
+echo "FLINT_LIB_DIR set to ${FLINT_LIB_DIR}"
+echo "FLINT_INC_DIR set to ${FLINT_INC_DIR}"
 
 LIB_DIRS="${LIB_DIRS} ${FLINT_LIB_DIR}"
 INC_DIRS="${INC_DIRS} ${FLINT_INC_DIR}"
@@ -583,6 +590,11 @@ CONFIG_PTHREAD="#define HAVE_PTHREAD ${PTHREAD}"
 
 EXTRA_INC_DIRS="${EXTRA_INC_DIRS} ${EXTENSIONS}"
 
+
+if [ -d "${EXTENSIONS}/examples" ]; then
+   cp ${EXTENSIONS}/examples/*.c ./examples/
+fi
+
 #include paths
 
 INCS="-I\$(CURDIR)"
@@ -647,6 +659,7 @@ echo "ARB_STATIC=$STATIC" >> Makefile
 echo "ARB_SHARED=$SHARED" >> Makefile
 echo "ARB_LIB=$ARB_LIB" >> Makefile
 echo "ARB_LIBNAME=$ARB_LIBNAME" >> Makefile
+echo "ARB_MAJOR=$ARB_MAJOR" >> Makefile
 echo "ARB_SOLIB=$ARB_SOLIB" >> Makefile
 echo "EXEEXT=$EXEEXT" >> Makefile
 echo "PREFIX=$PREFIX" >> Makefile

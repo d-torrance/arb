@@ -1,27 +1,13 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2012, 2013 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "acb_poly.h"
 
@@ -53,6 +39,36 @@ _acb_poly_div_series(acb_ptr Q, acb_srcptr A, slong Alen,
             acb_sub(Q + 1, A + 1, Q + 1, prec);
             acb_div(Q + 1, Q + 1, B, prec);
         }
+    }
+    else if (Blen == 2 || n <= 10)
+    {
+        /* The basecase algorithm is faster for much larger Blen and n than
+           this, but unfortunately has worse numerical stability. */
+        slong i, j;
+        acb_t q;
+
+        acb_init(q);
+
+        acb_inv(q, B, prec);
+        acb_div(Q, A, B, prec);
+
+        for (i = 1; i < n; i++)
+        {
+            acb_mul(Q + i, B + 1, Q + i - 1, prec);
+
+            for (j = 2; j < FLINT_MIN(i + 1, Blen); j++)
+                acb_addmul(Q + i, B + j, Q + i - j, prec);
+
+            if (i < Alen)
+                acb_sub(Q + i, A + i, Q + i, prec);
+            else
+                acb_neg(Q + i, Q + i);
+
+            if (!acb_is_one(q))
+                acb_mul(Q + i, Q + i, q, prec);
+        }
+
+        acb_clear(q);
     }
     else
     {

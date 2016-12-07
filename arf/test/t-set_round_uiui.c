@@ -1,27 +1,13 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2014 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "arf.h"
 
@@ -35,7 +21,7 @@ int main()
 
     flint_randinit(state);
 
-    for (iter = 0; iter < 1000000; iter++)
+    for (iter = 0; iter < 1000000 * arb_test_multiplier(); iter++)
     {
         arf_t x, y;
         slong prec, fix1, fix2;
@@ -58,12 +44,13 @@ int main()
 
         sgnbit = n_randint(state, 2);
 
-        switch (n_randint(state, 4))
+        switch (n_randint(state, 10))
         {
             case 0: rnd = ARF_RND_DOWN; break;
             case 1: rnd = ARF_RND_UP; break;
             case 2: rnd = ARF_RND_FLOOR; break;
-            default: rnd = ARF_RND_CEIL; break;
+            case 3: rnd = ARF_RND_CEIL; break;
+            default: rnd = ARF_RND_NEAR; break;
         }
 
         if (t[1] != 0)

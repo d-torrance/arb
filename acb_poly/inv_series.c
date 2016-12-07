@@ -1,27 +1,13 @@
-/*=============================================================================
+/*
+    Copyright (C) 2012, 2013 Fredrik Johansson
 
-    This file is part of ARB.
+    This file is part of Arb.
 
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
-    Copyright (C) 2012 Fredrik Johansson
-
-******************************************************************************/
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "acb_poly.h"
 
@@ -35,6 +21,8 @@ void
 _acb_poly_inv_series(acb_ptr Qinv,
     acb_srcptr Q, slong Qlen, slong len, slong prec)
 {
+    Qlen = FLINT_MIN(Qlen, len);
+
     acb_inv(Qinv, Q, prec);
 
     if (Qlen == 1)
@@ -43,31 +31,56 @@ _acb_poly_inv_series(acb_ptr Qinv,
     }
     else if (len == 2)
     {
-        acb_div(Qinv + 1, Qinv, Q, prec);
+        acb_mul(Qinv + 1, Qinv, Qinv, prec);
         acb_mul(Qinv + 1, Qinv + 1, Q + 1, prec);
         acb_neg(Qinv + 1, Qinv + 1);
     }
     else
     {
-        slong Qnlen, Wlen, W2len;
-        acb_ptr W;
+        slong i, j, blen;
 
-        W = _acb_vec_init(len);
+        /* The basecase algorithm is faster for much larger Qlen or len than
+           this, but unfortunately also much less numerically stable. */
+        if (Qlen == 2 || len <= 8)
+            blen = len;
+        else
+            blen = FLINT_MIN(len, 4);
 
-        NEWTON_INIT(1, len)
-        NEWTON_LOOP(m, n)
+        for (i = 1; i < blen; i++)
+        {
+            acb_mul(Qinv + i, Q + 1, Qinv + i - 1, prec);
 
-        Qnlen = FLINT_MIN(Qlen, n);
-        Wlen = FLINT_MIN(Qnlen + m - 1, n);
-        W2len = Wlen - m;
-        MULLOW(W, Q, Qnlen, Qinv, m, Wlen, prec);
-        MULLOW(Qinv + m, Qinv, m, W + m, W2len, n - m, prec);
-        _acb_vec_neg(Qinv + m, Qinv + m, n - m);
+            for (j = 2; j < FLINT_MIN(i + 1, Qlen); j++)
+                acb_addmul(Qinv + i, Q + j, Qinv + i - j, prec);
 
-        NEWTON_END_LOOP
-        NEWTON_END
+            if (!acb_is_one(Qinv))
+                acb_mul(Qinv + i, Qinv + i, Qinv, prec);
 
-        _acb_vec_clear(W, len);
+            acb_neg(Qinv + i, Qinv + i);
+        }
+
+        if (len > blen)
+        {
+            slong Qnlen, Wlen, W2len;
+            acb_ptr W;
+
+            W = _acb_vec_init(len);
+
+            NEWTON_INIT(blen, len)
+            NEWTON_LOOP(m, n)
+
+            Qnlen = FLINT_MIN(Qlen, n);
+            Wlen = FLINT_MIN(Qnlen + m - 1, n);
+            W2len = Wlen - m;
+            MULLOW(W, Q, Qnlen, Qinv, m, Wlen, prec);
+            MULLOW(Qinv + m, Qinv, m, W + m, W2len, n - m, prec);
+            _acb_vec_neg(Qinv + m, Qinv + m, n - m);
+
+            NEWTON_END_LOOP
+            NEWTON_END
+
+            _acb_vec_clear(W, len);
+        }
     }
 }
 

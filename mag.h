@@ -1,27 +1,13 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2014 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #ifndef MAG_H
 #define MAG_H
@@ -32,9 +18,10 @@
 #define MAG_INLINE static __inline__
 #endif
 
+#include <stdio.h>
 #include <math.h>
-#include "flint.h"
-#include "fmpz.h"
+#include "flint/flint.h"
+#include "flint/fmpz.h"
 #include "fmpz_extras.h"
 
 #ifdef __cplusplus
@@ -163,7 +150,7 @@ __mag_fixmul32(mp_limb_t x, mp_limb_t y)
 #define MAG_ADJUST_ONE_TOO_LARGE(x) \
     do { \
         mp_limb_t __t = MAG_MAN(x) >> MAG_BITS; \
-        MAG_MAN(x) = (MAG_MAN(x) >> __t) + __t; \
+        MAG_MAN(x) = (MAG_MAN(x) >> __t) + (__t & MAG_MAN(x)); \
         if (__t) \
             fmpz_add_ui(MAG_EXPREF(x), MAG_EXPREF(x), __t); \
     } while (0)
@@ -171,7 +158,7 @@ __mag_fixmul32(mp_limb_t x, mp_limb_t y)
 #define MAG_FAST_ADJUST_ONE_TOO_LARGE(x) \
     do { \
         mp_limb_t __t = MAG_MAN(x) >> MAG_BITS; \
-        MAG_MAN(x) = (MAG_MAN(x) >> __t) + __t; \
+        MAG_MAN(x) = (MAG_MAN(x) >> __t) + (__t & MAG_MAN(x)); \
         MAG_EXP(x) += __t; \
     } while (0)
 
@@ -216,11 +203,7 @@ mag_init_set(mag_t x, const mag_t y)
     MAG_MAN(x) = MAG_MAN(y);
 }
 
-MAG_INLINE void
-mag_clear(mag_t x)
-{
-    fmpz_clear(MAG_EXPREF(x));
-}
+void mag_clear(mag_t x);
 
 MAG_INLINE void
 mag_swap(mag_t x, mag_t y)
@@ -304,6 +287,10 @@ void mag_add(mag_t z, const mag_t x, const mag_t y);
 
 void mag_add_lower(mag_t z, const mag_t x, const mag_t y);
 
+void mag_add_ui(mag_t z, const mag_t x, ulong y);
+
+void mag_add_ui_2exp_si(mag_t z, const mag_t x, ulong y, slong e);
+
 void mag_div(mag_t z, const mag_t x, const mag_t y);
 
 MAG_INLINE void
@@ -336,6 +323,8 @@ mag_mul_2exp_fmpz(mag_t z, const mag_t x, const fmpz_t y)
         MAG_MAN(z) = MAG_MAN(x);
     }
 }
+
+void mag_sub(mag_t z, const mag_t x, const mag_t y);
 
 void mag_sub_lower(mag_t z, const mag_t x, const mag_t y);
 
@@ -486,9 +475,21 @@ void mag_randtest_special(mag_t x, flint_rand_t state, slong expbits);
 
 void mag_randtest(mag_t x, flint_rand_t state, slong expbits);
 
-void mag_print(const mag_t x);
+void mag_fprint(FILE * file, const mag_t x);
 
-void mag_printd(const mag_t x, slong d);
+void mag_fprintd(FILE * file, const mag_t x, slong d);
+
+MAG_INLINE void
+mag_print(const mag_t x)
+{
+    mag_fprint(stdout, x);
+}
+
+MAG_INLINE void
+mag_printd(const mag_t x, slong d)
+{
+    mag_fprintd(stdout, x, d);
+}
 
 void mag_get_fmpq(fmpq_t y, const mag_t x);
 
@@ -543,7 +544,6 @@ MAG_INLINE void mag_set_d(mag_t z, double x)
     fmpz_clear(e);
 }
 
-/* TODO: test/document */
 double mag_get_d(const mag_t z);
 
 /* TODO: document */
@@ -564,6 +564,8 @@ mag_exp(mag_t y, const mag_t x)
 
 void mag_expm1(mag_t y, const mag_t x);
 void mag_exp_tail(mag_t z, const mag_t x, ulong N);
+
+void mag_expinv(mag_t res, const mag_t x);
 
 void mag_pow_ui(mag_t z, const mag_t x, ulong e);
 void mag_pow_ui_lower(mag_t z, const mag_t x, ulong e);
@@ -590,6 +592,8 @@ void mag_binpow_uiui(mag_t b, ulong m, ulong n);
 void mag_polylog_tail(mag_t u, const mag_t z, slong sigma, ulong d, ulong N);
 
 void mag_geom_series(mag_t res, const mag_t x, ulong n);
+
+void mag_hurwitz_zeta_uiui(mag_t res, ulong s, ulong a);
 
 void mag_set_ui(mag_t z, ulong x);
 void mag_set_ui_lower(mag_t z, ulong x);
@@ -676,6 +680,16 @@ mag_div_fmpz(mag_t z, const mag_t x, const fmpz_t y)
     mag_set_fmpz_lower(t, y);
     mag_div(z, x, t);
     mag_clear(t);
+}
+
+MAG_INLINE void mag_const_pi(mag_t res)
+{
+    mag_set_ui_2exp_si(res, 843314857, -28);
+}
+
+MAG_INLINE slong mag_allocated_bytes(const mag_t x)
+{
+    return fmpz_allocated_bytes(MAG_EXPREF(x));
 }
 
 #ifdef __cplusplus

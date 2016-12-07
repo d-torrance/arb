@@ -1,39 +1,15 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2014 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "arf.h"
-
-void
-_arf_set_mpn_roundup_power_two(arf_t y, int sgnbit)
-{
-    /* The exponent has already been set, so just increment it. */
-    fmpz_add_ui(ARF_EXPREF(y), ARF_EXPREF(y), 1);
-    ARF_DEMOTE(y);
-    ARF_NOPTR_D(y)[0] = LIMB_TOP;
-    ARF_XSIZE(y) = ARF_MAKE_XSIZE(1, sgnbit);
-}
 
 int
 _arf_set_round_mpn(arf_t y, slong * exp_shift, mp_srcptr x, mp_size_t xn,
@@ -68,11 +44,43 @@ _arf_set_round_mpn(arf_t y, slong * exp_shift, mp_srcptr x, mp_size_t xn,
     else
     {
         inexact = 1;
-        increment = arf_rounds_up(rnd, sgnbit);
 
         /* Limb and bit of the truncation point. */
         val_limbs = (exp - prec) / FLINT_BITS;
         val_bits = (exp - prec) % FLINT_BITS;
+
+        if (rnd == ARF_RND_DOWN)
+        {
+            increment = 0;
+        }
+        else if (rnd == ARF_RND_NEAR)
+        {
+            /* If exactly one excess bit, there is a tie; the rounding
+               direction is determined by the bit to the left of the
+               truncation point. */
+            if (exp - val - 1 == prec)
+            {
+                increment = (x[val_limbs] >> val_bits) & 1;
+            }
+            else
+            {
+                /* The bit to the right of the truncation point determines
+                   the rounding direction. */
+                mp_size_t exc_limbs = (exp - prec - 1) / FLINT_BITS;
+                mp_bitcnt_t exc_bits = (exp - prec - 1) % FLINT_BITS;
+
+                increment = (x[exc_limbs] >> exc_bits) & 1;
+            }
+        }
+        else
+        {
+            if (rnd == ARF_RND_UP)
+                increment = 1;
+            else if (rnd == ARF_RND_FLOOR)
+                increment = sgnbit;
+            else
+                increment = !sgnbit;
+        }
 
         if (!increment)
         {

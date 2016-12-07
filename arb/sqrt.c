@@ -1,27 +1,13 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2014 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "arb.h"
 
@@ -72,6 +58,33 @@ arb_sqrt(arb_t z, const arb_t x, slong prec)
     if (arb_is_exact(x))
     {
         arb_sqrt_arf(z, arb_midref(x), prec);
+    }
+    else if (arf_is_special(arb_midref(x)) || arf_sgn(arb_midref(x)) < 0)
+    {
+        arb_indeterminate(z);
+    }
+    else if (ARB_IS_LAGOM(x) &&  /* fast path */
+            MAG_EXP(arb_radref(x)) < ARF_EXP(arb_midref(x)) - 20 &&
+            prec > 20)
+    {
+        mag_t t;
+        mag_init(t); /* no need to free */
+
+        inexact = arf_sqrt(arb_midref(z), arb_midref(x), prec, ARB_RND);
+
+        /* sqrt(x) - sqrt(x-r) <= 0.5 * r * rsqrt(x-r)  */
+        /* we have rsqrt(x-r) ~= 1/sqrt(x) */
+        arf_get_mag_lower(t, arb_midref(z));
+        /* note: we need to write rad(z) first to use fast_mul later */
+        mag_div(arb_radref(z), arb_radref(x), t);
+
+        /* 0.5 + eps corrects for errors */
+        MAG_MAN(t) = MAG_ONE_HALF + (MAG_ONE_HALF >> 16);
+        MAG_EXP(t) = 0;
+        mag_fast_mul(arb_radref(z), arb_radref(z), t);
+
+        if (inexact)
+            arf_mag_fast_add_ulp(arb_radref(z), arb_radref(z), arb_midref(z), prec);
     }
     else if (arb_contains_negative(x))
     {

@@ -1,27 +1,13 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2012 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "arb.h"
 
@@ -71,10 +57,6 @@ arf_log_via_mpfr(arf_t z, const arf_t x, slong prec, arf_rnd_t rnd)
 
     TMP_END;
 }
-
-int _arf_set_mpn_fixed(arf_t z, mp_srcptr xp, mp_size_t xn, mp_size_t fixn, int negative, slong prec);
-
-void mag_add_ui_2exp_si(mag_t z, const mag_t x, ulong y, slong e);
 
 void
 arb_log_arf_huge(arb_t z, const arf_t x, slong prec)
@@ -133,7 +115,7 @@ arb_log_arf(arb_t z, const arf_t x, slong prec)
             fmpz_clear(exp);
         }
     }
-    else if (COEFF_IS_MPZ(*ARF_EXPREF(x)))
+    else if (COEFF_IS_MPZ(ARF_EXP(x)))
     {
         arb_log_arf_huge(z, x, prec);
     }
@@ -220,8 +202,18 @@ arb_log_arf(arb_t z, const arf_t x, slong prec)
         /* Too high precision to use table */
         if (wp > ARB_LOG_TAB2_PREC)
         {
-            arf_log_via_mpfr(arb_midref(z), x, prec, ARB_RND);
-            arf_mag_set_ulp(arb_radref(z), arb_midref(z), prec);
+            /* The earlier test for COEFF_IS_MPZ(ARF_EXP(x)) rules out
+               too large exponents for MPFR, except on Windows 64 where
+               MPFR still uses 32-bit exponents. */
+            if (exp < MPFR_EMIN_MIN || exp > MPFR_EMAX_MAX)
+            {
+                arb_log_arf_huge(z, x, prec);
+            }
+            else
+            {
+                arf_log_via_mpfr(arb_midref(z), x, prec, ARB_RND);
+                arf_mag_set_ulp(arb_radref(z), arb_midref(z), prec);
+            }
             return;
         }
 
@@ -368,7 +360,7 @@ arb_log_arf(arb_t z, const arf_t x, slong prec)
             mag_add_ui_2exp_si(arb_radref(z), arb_radref(z), 1, -r*(2*N+1) + 1);
 
         /* Set the midpoint */
-        inexact = _arf_set_mpn_fixed(arb_midref(z), t, tn, wn, negative, prec);
+        inexact = _arf_set_mpn_fixed(arb_midref(z), t, tn, wn, negative, prec, ARB_RND);
         if (inexact)
             arf_mag_add_ulp(arb_radref(z), arb_radref(z), arb_midref(z), prec);
 
@@ -417,11 +409,22 @@ arb_log(arb_t y, const arb_t x, slong prec)
 void
 arb_log_ui(arb_t z, ulong x, slong prec)
 {
-    arf_t t;
-    arf_init(t);
-    arf_set_ui(t, x);
-    arb_log_arf(z, t, prec);
-    arf_clear(t);
+    if (x == 2)
+    {
+        arb_const_log2(z, prec);
+    }
+    else if (x == 10)
+    {
+        arb_const_log10(z, prec);
+    }
+    else
+    {
+        arf_t t;
+        arf_init(t);
+        arf_set_ui(t, x);
+        arb_log_arf(z, t, prec);
+        arf_clear(t);
+    }
 }
 
 void
@@ -433,3 +436,4 @@ arb_log_fmpz(arb_t z, const fmpz_t x, slong prec)
     arb_log_arf(z, t, prec);
     arf_clear(t);
 }
+

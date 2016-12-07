@@ -1,27 +1,13 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2014 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "acb_poly.h"
 
@@ -29,7 +15,7 @@ void
 _acb_poly_zeta_cpx_series(acb_ptr z, const acb_t s, const acb_t a, int deflate, slong d, slong prec)
 {
     ulong M, N;
-    slong i;
+    slong i, bound_prec;
     mag_t bound;
     arb_ptr vb;
     int is_real, const_is_real;
@@ -40,6 +26,15 @@ _acb_poly_zeta_cpx_series(acb_ptr z, const acb_t s, const acb_t a, int deflate, 
     if (!acb_is_finite(s) || !acb_is_finite(a))
     {
         _acb_vec_indeterminate(z, d);
+        return;
+    }
+
+    if (acb_is_one(s) && deflate && d == 1)
+    {
+        acb_digamma(z, a, prec);
+        acb_neg(z, z);
+        if (!acb_is_finite(z))  /* todo: in digamma */
+            acb_indeterminate(z);
         return;
     }
 
@@ -62,8 +57,10 @@ _acb_poly_zeta_cpx_series(acb_ptr z, const acb_t s, const acb_t a, int deflate, 
     mag_init(bound);
     vb = _arb_vec_init(d);
 
-    _acb_poly_zeta_em_choose_param(bound, &N, &M, s, a, FLINT_MIN(d, 2), prec, MAG_BITS);
-    _acb_poly_zeta_em_bound(vb, s, a, N, M, d, MAG_BITS);
+    bound_prec = 40 + prec / 20;
+
+    _acb_poly_zeta_em_choose_param(bound, &N, &M, s, a, FLINT_MIN(d, 2), prec, bound_prec);
+    _acb_poly_zeta_em_bound(vb, s, a, N, M, d, bound_prec);
 
     _acb_poly_zeta_em_sum(z, s, a, deflate, N, M, d, prec);
 
@@ -81,29 +78,25 @@ _acb_poly_zeta_cpx_series(acb_ptr z, const acb_t s, const acb_t a, int deflate, 
 }
 
 void
-_acb_poly_zeta_series(acb_ptr res, acb_srcptr h, slong hlen, const acb_t a, int deflate, slong len, slong prec)
+_acb_poly_zeta_cpx_reflect(acb_ptr t, const acb_t h, const acb_t a, int deflate, slong len, slong prec)
 {
-    slong i;
-    acb_ptr t, u;
-
-    hlen = FLINT_MIN(hlen, len);
-
-    t = _acb_vec_init(len);
-    u = _acb_vec_init(len);
-
     /* use reflection formula */
     if (arf_sgn(arb_midref(acb_realref(h))) < 0 && acb_is_one(a))
     {
         /* zeta(s) = (2*pi)**s * sin(pi*s/2) / pi * gamma(1-s) * zeta(1-s) */
-        acb_t pi;
-        acb_ptr f, s1, s2, s3, s4;
+        acb_t pi, hcopy;
+        acb_ptr f, s1, s2, s3, s4, u;
+        slong i;
 
         acb_init(pi);
+        acb_init(hcopy);
         f = _acb_vec_init(2);
         s1 = _acb_vec_init(len);
         s2 = _acb_vec_init(len);
         s3 = _acb_vec_init(len);
         s4 = _acb_vec_init(len);
+        u = _acb_vec_init(len);
+        acb_set(hcopy, h);
 
         acb_const_pi(pi, prec);
 
@@ -121,13 +114,13 @@ _acb_poly_zeta_series(acb_ptr res, acb_srcptr h, slong hlen, const acb_t a, int 
         _acb_vec_scalar_div(s2, s2, len, pi, prec);
 
         /* s3 = gamma(1-s) */
-        acb_sub_ui(f, h, 1, prec);
+        acb_sub_ui(f, hcopy, 1, prec);
         acb_neg(f, f);
         acb_set_si(f + 1, -1);
         _acb_poly_gamma_series(s3, f, 2, len, prec);
 
         /* s4 = zeta(1-s) */
-        acb_sub_ui(f, h, 1, prec);
+        acb_sub_ui(f, hcopy, 1, prec);
         acb_neg(f, f);
         _acb_poly_zeta_cpx_series(s4, f, a, 0, len, prec);
         for (i = 1; i < len; i += 2)
@@ -140,7 +133,7 @@ _acb_poly_zeta_series(acb_ptr res, acb_srcptr h, slong hlen, const acb_t a, int 
         /* add 1/(1-(s+t)) = 1/(1-s) + t/(1-s)^2 + ... */
         if (deflate)
         {
-            acb_sub_ui(u, h, 1, prec);
+            acb_sub_ui(u, hcopy, 1, prec);
             acb_neg(u, u);
             acb_inv(u, u, prec);
             for (i = 1; i < len; i++)
@@ -149,16 +142,30 @@ _acb_poly_zeta_series(acb_ptr res, acb_srcptr h, slong hlen, const acb_t a, int 
         }
 
         acb_clear(pi);
+        acb_clear(hcopy);
         _acb_vec_clear(f, 2);
         _acb_vec_clear(s1, len);
         _acb_vec_clear(s2, len);
         _acb_vec_clear(s3, len);
         _acb_vec_clear(s4, len);
+        _acb_vec_clear(u, len);
     }
     else
     {
         _acb_poly_zeta_cpx_series(t, h, a, deflate, len, prec);
     }
+}
+
+void
+_acb_poly_zeta_series(acb_ptr res, acb_srcptr h, slong hlen, const acb_t a, int deflate, slong len, slong prec)
+{
+    acb_ptr t, u;
+    hlen = FLINT_MIN(hlen, len);
+
+    t = _acb_vec_init(len);
+    u = _acb_vec_init(len);
+
+    _acb_poly_zeta_cpx_reflect(t, h, a, deflate, len, prec);
 
     /* compose with nonconstant part */
     acb_zero(u);

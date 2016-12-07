@@ -1,27 +1,13 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2015 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "acb_hypgeom.h"
 
@@ -184,9 +170,8 @@ _acb_hypgeom_legendre_q_single(acb_t res, const acb_t n, const acb_t m,
 
     acb_mul_2exp_si(t, t, -1);
 
-    acb_const_pi(u, prec);
-    acb_sqrt(u, u, prec);
-    acb_mul(t, t, u, prec);
+    arb_const_sqrt_pi(acb_realref(u), prec);
+    acb_mul_arb(t, t, acb_realref(u), prec);
 
     acb_set(res, t);
 
@@ -284,9 +269,8 @@ acb_hypgeom_legendre_q(acb_t res, const acb_t n, const acb_t m,
             acb_mul(t, t, u, prec);
         }
 
-        acb_const_pi(u, prec);
-        acb_sqrt(u, u, prec);
-        acb_mul(t, t, u, prec);
+        arb_const_sqrt_pi(acb_realref(u), prec);
+        acb_mul_arb(t, t, acb_realref(u), prec);
 
         acb_set(res, t);
 

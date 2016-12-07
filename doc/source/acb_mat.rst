@@ -52,6 +52,11 @@ Memory management
 
     Clears the matrix, deallocating all entries.
 
+.. function:: slong acb_mat_allocated_bytes(const acb_mat_t x)
+
+    Returns the total number of bytes heap-allocated internally by this object.
+    The count excludes the size of the structure itself. Add
+    ``sizeof(acb_mat_struct)`` to get the size of the object as a whole.
 
 Conversions
 -------------------------------------------------------------------------------
@@ -84,6 +89,11 @@ Input and output
 .. function:: void acb_mat_printd(const acb_mat_t mat, slong digits)
 
     Prints each entry in the matrix with the specified number of decimal digits.
+
+.. function:: void acb_mat_fprintd(FILE * file, const acb_mat_t mat, slong digits)
+
+    Prints each entry in the matrix with the specified number of decimal
+    digits to the stream *file*.
 
 Comparisons
 -------------------------------------------------------------------------------
@@ -119,6 +129,15 @@ Comparisons
 
     Returns nonzero iff all entries in *mat* have zero imaginary part.
 
+.. function:: int acb_mat_is_empty(const acb_mat_t mat)
+
+    Returns nonzero iff the number of rows or the number of columns in *mat* is zero.
+
+.. function:: int acb_mat_is_square(const acb_mat_t mat)
+
+    Returns nonzero iff the number of rows is equal to the number of columns in *mat*.
+
+
 Special matrices
 -------------------------------------------------------------------------------
 
@@ -147,6 +166,15 @@ Norms
     Sets *b* to an upper bound for the infinity norm (i.e. the largest
     absolute value row sum) of *A*.
 
+.. function:: void acb_mat_frobenius_norm(acb_t res, const acb_mat_t A, slong prec)
+
+    Sets *res* to the Frobenius norm (i.e. the square root of the sum
+    of squares of entries) of *A*.
+
+.. function:: void acb_mat_bound_frobenius_norm(mag_t res, const acb_mat_t A)
+
+    Sets *res* to an upper bound for the Frobenius norm of *A*.
+
 
 Arithmetic
 -------------------------------------------------------------------------------
@@ -169,6 +197,11 @@ Arithmetic
 
     Sets *res* to the matrix product of *mat1* and *mat2*. The operands must have
     compatible dimensions for matrix multiplication.
+
+.. function:: void acb_mat_mul_entrywise(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec)
+
+    Sets *res* to the entrywise product of *mat1* and *mat2*.
+    The operands must have the same dimensions.
 
 .. function:: void acb_mat_sqr(acb_mat_t res, const acb_mat_t mat, slong prec)
 
@@ -293,6 +326,11 @@ Characteristic polynomial
 Special functions
 -------------------------------------------------------------------------------
 
+.. function:: void acb_mat_exp_taylor_sum(acb_mat_t S, const acb_mat_t A, slong N, slong prec)
+
+    Sets *S* to the truncated exponential Taylor series `S = \sum_{k=0}^{N-1} A^k / k!`.
+    See :func:`arb_mat_exp_taylor_sum` for implementation notes.
+
 .. function:: void acb_mat_exp(acb_mat_t B, const acb_mat_t A, slong prec)
 
     Sets *B* to the exponential of the matrix *A*, defined by the Taylor series
@@ -302,8 +340,7 @@ Special functions
         \exp(A) = \sum_{k=0}^{\infty} \frac{A^k}{k!}.
 
     The function is evaluated as `\exp(A/2^r)^{2^r}`, where `r` is chosen
-    to give rapid convergence of the Taylor series. The series is
-    evaluated using rectangular splitting.
+    to give rapid convergence of the Taylor series.
     Error bounds are computed as for :func:`arb_mat_exp`.
 
 .. function:: void acb_mat_trace(acb_t trace, const acb_mat_t mat, slong prec)

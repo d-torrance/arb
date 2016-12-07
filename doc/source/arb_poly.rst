@@ -42,20 +42,50 @@ Memory management
 
 .. function:: void arb_poly_fit_length(arb_poly_t poly, slong len)
 
-    Makes sures that the coefficient array of the polynomial contains at
+    Makes sure that the coefficient array of the polynomial contains at
     least *len* initialized coefficients.
 
 .. function:: void _arb_poly_set_length(arb_poly_t poly, slong len)
 
     Directly changes the length of the polynomial, without allocating or
-    deallocating coefficients. The value shold not exceed the allocation length.
+    deallocating coefficients. The value should not exceed the allocation length.
 
 .. function:: void _arb_poly_normalise(arb_poly_t poly)
 
     Strips any trailing coefficients which are identical to zero.
 
+.. function:: slong arb_poly_allocated_bytes(const arb_poly_t x)
+
+    Returns the total number of bytes heap-allocated internally by this object.
+    The count excludes the size of the structure itself. Add
+    ``sizeof(arb_poly_struct)`` to get the size of the object as a whole.
+
 Basic manipulation
 -------------------------------------------------------------------------------
+
+.. function:: slong arb_poly_length(const arb_poly_t poly)
+
+    Returns the length of *poly*, i.e. zero if *poly* is
+    identically zero, and otherwise one more than the index
+    of the highest term that is not identically zero.
+
+.. function:: slong arb_poly_degree(const arb_poly_t poly)
+
+    Returns the degree of *poly*, defined as one less than its length.
+    Note that if one or several leading coefficients are balls
+    containing zero, this value can be larger than the true
+    degree of the exact polynomial represented by *poly*,
+    so the return value of this function is effectively
+    an upper bound.
+
+.. function:: int arb_poly_is_zero(const arb_poly_t poly)
+
+.. function:: int arb_poly_is_one(const arb_poly_t poly)
+
+.. function:: int arb_poly_is_x(const arb_poly_t poly)
+
+    Returns 1 if *poly* is exactly the polynomial 0, 1 or *x*
+    respectively. Returns 0 otherwise.
 
 .. function:: void arb_poly_zero(arb_poly_t poly)
 
@@ -70,6 +100,12 @@ Basic manipulation
 .. function:: void arb_poly_set_round(arb_poly_t dest, const arb_poly_t src, slong prec)
 
     Sets *dest* to a copy of *src*, rounded to *prec* bits.
+
+.. function:: void arb_poly_set_trunc(arb_poly_t dest, const arb_poly_t src, slong n)
+
+.. function:: void arb_poly_set_trunc_round(arb_poly_t dest, const arb_poly_t src, slong n, slong prec)
+
+    Sets *dest* to a copy of *src*, truncated to length *n* and rounded to *prec* bits.
 
 .. function:: void arb_poly_set_coeff_si(arb_poly_t poly, slong n, slong c)
 
@@ -105,22 +141,12 @@ Basic manipulation
 .. function:: void arb_poly_truncate(arb_poly_t poly, slong n)
 
     Truncates *poly* to have length at most *n*, i.e. degree
-    strictly smaller than *n*.
+    strictly smaller than *n*. We require that *n* is nonnegative.
 
-.. function:: slong arb_poly_length(const arb_poly_t poly)
+.. function:: slong arb_poly_valuation(const arb_poly_t poly)
 
-    Returns the length of *poly*, i.e. zero if *poly* is
-    identically zero, and otherwise one more than the index
-    of the highest term that is not identically zero.
-
-.. function:: slong arb_poly_degree(const arb_poly_t poly)
-
-    Returns the degree of *poly*, defined as one less than its length.
-    Note that if one or several leading coefficients are balls
-    containing zero, this value can be larger than the true
-    degree of the exact polynomial represented by *poly*,
-    so the return value of this function is effectively
-    an upper bound.
+    Returns the degree of the lowest term that is not exactly zero in *poly*.
+    Returns -1 if *poly* is the zero polynomial.
 
 Conversions
 -------------------------------------------------------------------------------
@@ -141,6 +167,11 @@ Input and output
 
     Prints the polynomial as an array of coefficients, printing each
     coefficient using *arb_printd*.
+
+.. function:: void arb_poly_fprintd(FILE * file, const arb_poly_t poly, slong digits)
+
+    Prints the polynomial as an array of coefficients to the stream *file*,
+    printing each coefficient using *arb_fprintd*.
 
 
 Random generation
@@ -214,6 +245,14 @@ Arithmetic
 
     Sets *C* to the difference of *A* and *B*.
 
+.. function:: void arb_poly_add_series(arb_poly_t C, const arb_poly_t A, const arb_poly_t B, slong len, slong prec)
+
+    Sets *C* to the sum of *A* and *B*, truncated to length *len*.
+
+.. function:: void arb_poly_sub_series(arb_poly_t C, const arb_poly_t A, const arb_poly_t B, slong len, slong prec)
+
+    Sets *C* to the difference of *A* and *B*, truncated to length *len*.
+
 .. function:: void arb_poly_neg(arb_poly_t C, const arb_poly_t A)
 
     Sets *C* to the negation of *A*.
@@ -221,6 +260,14 @@ Arithmetic
 .. function:: void arb_poly_scalar_mul_2exp_si(arb_poly_t C, const arb_poly_t A, slong c)
 
     Sets *C* to *A* multiplied by `2^c`.
+
+.. function:: void arb_poly_scalar_mul(arb_poly_t C, const arb_poly_t A, const arb_t c, slong prec)
+
+    Sets *C* to *A* multiplied by *c*.
+
+.. function:: void arb_poly_scalar_div(arb_poly_t C, const arb_poly_t A, const arb_t c, slong prec)
+
+    Sets *C* to *A* divided by *c*.
 
 .. function:: void _arb_poly_mullow_classical(arb_ptr C, arb_srcptr A, slong lenA, arb_srcptr B, slong lenB, slong n, slong prec)
 
@@ -263,7 +310,7 @@ Arithmetic
     multiplying two power series with a similar decay rate.
 
     The default algorithm chooses the *classical* algorithm for
-    short polynomials and the *block* algorithm for slong polynomials.
+    short polynomials and the *block* algorithm for long polynomials.
 
     If the input pointers are identical (and the lengths are the same),
     they are assumed to represent the same polynomial, and its
@@ -340,6 +387,28 @@ Arithmetic
 Composition
 -------------------------------------------------------------------------------
 
+.. function:: void _arb_poly_taylor_shift_horner(arb_ptr g, const arb_t c, slong n, slong prec)
+
+.. function:: void arb_poly_taylor_shift_horner(arb_poly_t g, const arb_poly_t f, const arb_t c, slong prec)
+
+.. function:: void _arb_poly_taylor_shift_divconquer(arb_ptr g, const arb_t c, slong n, slong prec)
+
+.. function:: void arb_poly_taylor_shift_divconquer(arb_poly_t g, const arb_poly_t f, const arb_t c, slong prec)
+
+.. function:: void _arb_poly_taylor_shift_convolution(arb_ptr g, const arb_t c, slong n, slong prec)
+
+.. function:: void arb_poly_taylor_shift_convolution(arb_poly_t g, const arb_poly_t f, const arb_t c, slong prec)
+
+.. function:: void _arb_poly_taylor_shift(arb_ptr g, const arb_t c, slong n, slong prec)
+
+.. function:: void arb_poly_taylor_shift(arb_poly_t g, const arb_poly_t f, const arb_t c, slong prec)
+
+    Sets *g* to the Taylor shift `f(x+c)`, computed respectively using
+    an optimized form of Horner's rule, divide-and-conquer, a single
+    convolution, and an automatic choice between the three algorithms.
+
+    The underscore methods act in-place on *g* = *f* which has length *n*.
+
 .. function:: void _arb_poly_compose_horner(arb_ptr res, arb_srcptr poly1, slong len1, arb_srcptr poly2, slong len2, slong prec)
 
 .. function:: void arb_poly_compose_horner(arb_poly_t res, const arb_poly_t poly1, const arb_poly_t poly2, slong prec)
@@ -355,6 +424,10 @@ Composition
     Sets *res* to the composition `h(x) = f(g(x))` where `f` is given by
     *poly1* and `g` is given by *poly2*, respectively using Horner's rule,
     divide-and-conquer, and an automatic choice between the two algorithms.
+
+    The default algorithm also handles special-form input `g = ax^n + c`
+    efficiently by performing a Taylor shift followed by a rescaling.
+
     The underscore methods do not support aliasing of the output
     with either input polynomial.
 
@@ -374,10 +447,12 @@ Composition
     to order `O(x^n)` where `f` is given by *poly1* and `g` is given by *poly2*,
     respectively using Horner's rule, the Brent-Kung baby step-giant step
     algorithm, and an automatic choice between the two algorithms.
+
+    The default algorithm also handles special-form input `g = ax^n` efficiently.
+
     We require that the constant term in `g(x)` is exactly zero.
     The underscore methods do not support aliasing of the output
     with either input polynomial.
-
 
 .. function:: void _arb_poly_revert_series_lagrange(arb_ptr h, arb_srcptr f, slong flen, slong n, slong prec)
 
@@ -847,6 +922,40 @@ Powers and elementary functions
 
     Compute the respective trigonometric functions of the input
     multiplied by `\pi`.
+
+.. function:: void _arb_poly_sinh_cosh_series_basecase(arb_ptr s, arb_ptr c, arb_srcptr h, slong hlen, slong n, slong prec)
+
+.. function:: void arb_poly_sinh_cosh_series_basecase(arb_poly_t s, arb_poly_t c, const arb_poly_t h, slong n, slong prec)
+
+.. function:: void _arb_poly_sinh_cosh_series_exponential(arb_ptr s, arb_ptr c, arb_srcptr h, slong hlen, slong n, slong prec)
+
+.. function:: void arb_poly_sinh_cosh_series_exponential(arb_poly_t s, arb_poly_t c, const arb_poly_t h, slong n, slong prec)
+
+.. function:: void _arb_poly_sinh_cosh_series(arb_ptr s, arb_ptr c, arb_srcptr h, slong hlen, slong n, slong prec)
+
+.. function:: void arb_poly_sinh_cosh_series(arb_poly_t s, arb_poly_t c, const arb_poly_t h, slong n, slong prec)
+
+.. function:: void _arb_poly_sinh_series(arb_ptr s, arb_srcptr h, slong hlen, slong n, slong prec)
+
+.. function:: void arb_poly_sinh_series(arb_poly_t s, const arb_poly_t h, slong n, slong prec)
+
+.. function:: void _arb_poly_cosh_series(arb_ptr c, arb_srcptr h, slong hlen, slong n, slong prec)
+
+.. function:: void arb_poly_cosh_series(arb_poly_t c, const arb_poly_t h, slong n, slong prec)
+
+    Sets *s* and *c* respectively to the hyperbolic sine and cosine of the
+    power series *h*, truncated to length *n*.
+
+    The implementations mirror those for sine and cosine, except that
+    the *exponential* version computes both functions using the exponential
+    function instead of the hyperbolic tangent.
+
+.. function:: void _arb_poly_sinc_series(arb_ptr s, arb_srcptr h, slong hlen, slong n, slong prec)
+
+.. function:: void arb_poly_sinc_series(arb_poly_t s, const arb_poly_t h, slong n, slong prec)
+
+    Sets *c* to the sinc function of the power series *h*, truncated
+    to length *n*.
 
 Gamma function and factorials
 -------------------------------------------------------------------------------

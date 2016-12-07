@@ -1,27 +1,13 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2012 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "arb.h"
 
@@ -34,7 +20,7 @@ int main()
     fflush(stdout);
     flint_randinit(state);
 
-    for (iter = 0; iter < 100000; iter++)
+    for (iter = 0; iter < 100000 * arb_test_multiplier(); iter++)
     {
         arb_t x;
         arf_t y;
@@ -53,7 +39,7 @@ int main()
         arf_set_fmpz_2exp(y, a, exp);
         if (!arb_contains_arf(x, y))
         {
-            flint_printf("FAIL:\n\n");
+            flint_printf("FAIL (a):\n\n");
             flint_printf("x = "); arb_print(x); flint_printf("\n\n");
             flint_printf("a = "); fmpz_print(a);
             flint_printf(" exp = "); fmpz_print(exp); flint_printf("\n\n");
@@ -63,9 +49,20 @@ int main()
         arf_set_fmpz_2exp(y, b, exp);
         if (!arb_contains_arf(x, y))
         {
-            flint_printf("FAIL:\n\n");
+            flint_printf("FAIL (b):\n\n");
             flint_printf("x = "); arb_print(x); flint_printf("\n\n");
             flint_printf("b = "); fmpz_print(b);
+            flint_printf(" exp = "); fmpz_print(exp); flint_printf("\n\n");
+            abort();
+        }
+
+        if (fmpz_is_even(a) && fmpz_is_even(b) &&
+            !(fmpz_is_zero(a) && fmpz_is_zero(b)))
+        {
+            flint_printf("FAIL (odd):\n\n");
+            flint_printf("x = "); arb_print(x); flint_printf("\n\n");
+            flint_printf("a = "); fmpz_print(a); flint_printf("\n\n");
+            flint_printf("b = "); fmpz_print(b); flint_printf("\n\n");
             flint_printf(" exp = "); fmpz_print(exp); flint_printf("\n\n");
             abort();
         }

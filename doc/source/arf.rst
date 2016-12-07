@@ -94,20 +94,31 @@ Types, macros and constants
 .. macro:: ARF_RND_NEAR
 
     Specifies that the result of an operation should be rounded to the
-    nearest representable number, rounding to an odd mantissa if there is a tie
-    between two values. *Warning*: this rounding mode is currently
-    not implemented (except for a few conversions functions where this 
-    stated explicitly).
+    nearest representable number, rounding to even if there is a tie
+    between two values.
 
 .. macro:: ARF_PREC_EXACT
 
     If passed as the precision parameter to a function, indicates that no
-    rounding is to be performed. This must only be used when it is known
-    that the result of the operation can be represented exactly and fits
-    in memory (the typical use case is working with small integer values).
-    Note that, for example, adding two numbers whose exponents are far
-    apart can easily produce an exact result that is far too large to
-    store in memory.
+    rounding is to be performed. **Warning**: use of this value is unsafe in
+    general. It must only be
+    passed as input under the following two conditions:
+
+    * The operation in question can inherently be viewed as an exact operation
+      in `\mathbb{Z}[\tfrac{1}{2}]` for all possible inputs, provided that
+      the precision is large enough. Examples include addition,
+      multiplication, conversion from integer types to arbitrary-precision
+      floating-point types, and evaluation of some integer-valued functions.
+
+    * The exact result of the operation will certainly fit in memory.
+      Note that, for example, adding two numbers whose exponents are far
+      apart can easily produce an exact result that is far too large to
+      store in memory.
+
+    The typical use case is to work with small integer values, double
+    precision constants, and the like. It is also useful when writing
+    test code. If in doubt, simply try with some convenient high precision
+    instead of using this special value, and check that the result is exact.
 
 Memory management
 -------------------------------------------------------------------------------
@@ -119,6 +130,12 @@ Memory management
 .. function:: void arf_clear(arf_t x)
 
     Clears the variable *x*, freeing or recycling its allocated memory.
+
+.. function:: slong arf_allocated_bytes(const arf_t x)
+
+    Returns the total number of bytes heap-allocated internally by this object.
+    The count excludes the size of the structure itself. Add
+    ``sizeof(arf_struct)`` to get the size of the object as a whole.
 
 Special values
 -------------------------------------------------------------------------------
@@ -235,11 +252,16 @@ Assignment, rounding and conversions
     If *x* is zero, both *m* and *e* are set to zero. If *x* is
     infinite or NaN, the result is undefined.
 
+.. function:: void arf_frexp(arf_t m, fmpz_t e, const arf_t x)
+
+    Writes *x* as `m \times 2^e`, where `1/2 \le |m| < 1` if *x* is a normal
+    value. If *x* is a special value, copies this to *m* and sets *e* to zero.
+    Note: for the inverse operation (*ldexp*), use :func:`arf_mul_2exp_fmpz`.
+
 .. function:: double arf_get_d(const arf_t x, arf_rnd_t rnd)
 
     Returns *x* rounded to a double in the direction specified by *rnd*.
-    This method supports rounding to nearest with *ARF_RND_NEAR*.
-    It also rounds correctly when overflowing or underflowing
+    This method rounds correctly when overflowing or underflowing
     the double exponent range (this was not the case in an earlier version).
 
 .. function:: void arf_get_fmpr(fmpr_t y, const arf_t x)
@@ -254,12 +276,21 @@ Assignment, rounding and conversions
     indicates the direction of rounding, following the convention
     of the MPFR library.
 
-.. function:: void arf_get_fmpz(fmpz_t z, const arf_t x, arf_rnd_t rnd)
+.. function:: int arf_get_fmpz(fmpz_t z, const arf_t x, arf_rnd_t rnd)
 
     Sets *z* to *x* rounded to the nearest integer in the direction
     specified by *rnd*. If rnd is *ARF_RND_NEAR*, rounds to the nearest
-    even integer in case of a tie. Aborts if *x* is infinite, NaN or if the
-    exponent is unreasonably large.
+    even integer in case of a tie. Returns inexact (beware: accordingly
+    returns whether *x* is *not* an integer).
+
+    This method aborts if *x* is infinite or NaN, or if the exponent of *x*
+    is so large that allocating memory for the result fails.
+
+    Warning: this method will allocate a huge amount of memory to store
+    the result if the exponent of *x* is huge. Memory allocation could
+    succeed even if the required space is far larger than the physical
+    memory available on the machine, resulting in swapping. It is recommended
+    to check that *x* is within a reasonable range before calling this method.
 
 .. function:: slong arf_get_si(const arf_t x, arf_rnd_t rnd)
 
@@ -275,6 +306,8 @@ Assignment, rounding and conversions
     Converts *x* to a mantissa with predetermined exponent, i.e. computes
     an integer *y* such that `y \times 2^e \approx x`, truncating if necessary.
     Returns 0 if exact and 1 if truncation occurred.
+
+    The warnings for :func:`arf_get_fmpz` apply.
 
 .. function:: void arf_floor(arf_t y, const arf_t x)
 
@@ -297,6 +330,12 @@ Comparisons and bounds
 
 .. function:: int arf_cmp(const arf_t x, const arf_t y)
 
+.. function:: int arf_cmp_si(const arf_t x, slong y)
+
+.. function:: int arf_cmp_ui(const arf_t x, ulong y)
+
+.. function:: int arf_cmp_d(const arf_t x, double y)
+
     Returns negative, zero, or positive, depending on whether *x* is
     respectively smaller, equal, or greater compared to *y*.
     Comparison with NaN is undefined.
@@ -304,6 +343,8 @@ Comparisons and bounds
 .. function:: int arf_cmpabs(const arf_t x, const arf_t y)
 
 .. function:: int arf_cmpabs_ui(const arf_t x, ulong y)
+
+.. function:: int arf_cmpabs_d(const arf_t x, ulong y)
 
 .. function:: int arf_cmpabs_mag(const arf_t x, const mag_t y)
 
@@ -437,7 +478,7 @@ Random number generation
 
 .. function:: void arf_randtest_special(arf_t x, flint_rand_t state, slong bits, slong mag_bits)
 
-    Indentical to :func:`arf_randtest`, except that the output occasionally
+    Identical to :func:`arf_randtest`, except that the output occasionally
     is set to an infinity or NaN.
 
 Input and output
@@ -455,6 +496,16 @@ Input and output
 
     Prints *x* as a decimal floating-point number, rounding to *d* digits.
     This function is currently implemented using MPFR,
+    and does not support large exponents.
+
+.. function:: void arf_fprint(FILE * file, const arf_t x)
+
+    Prints *x* as an integer mantissa and exponent to the stream *file*.
+
+.. function:: void arf_fprintd(FILE * file, const arf_t y, slong d)
+
+    Prints *x* as a decimal floating-point number to the stream *file*,
+    rounding to *d* digits. This function is currently implemented using MPFR,
     and does not support large exponents.
 
 Addition and multiplication
@@ -630,4 +681,48 @@ Complex arithmetic
     Computes the complex square `e + fi = (a + bi)^2`. This function has
     identical semantics to :func:`arf_complex_mul` (with `c = a, b = d`),
     but is faster.
+
+Low-level methods
+-------------------------------------------------------------------------------
+
+.. function:: int _arf_get_integer_mpn(mp_ptr y, mp_srcptr xp, mp_size_t xn, slong exp)
+
+    Given a floating-point number *x* represented by *xn* limbs at *xp*
+    and an exponent *exp*, writes the integer part of *x* to
+    *y*, returning whether the result is inexact.
+    The correct number of limbs is written (no limbs are written
+    if the integer part of *x* is zero).
+    Assumes that ``xp[0]`` is nonzero and that the
+    top bit of ``xp[xn-1]`` is set.
+
+.. function:: int _arf_set_mpn_fixed(arf_t z, mp_srcptr xp, mp_size_t xn, mp_size_t fixn, int negative, slong prec, arf_rnd_t rnd)
+
+    Sets *z* to the fixed-point number having *xn* total limbs and *fixn*
+    fractional limbs, negated if *negative* is set, rounding *z* to *prec*
+    bits in the direction *rnd* and returning whether the result is inexact.
+    Both *xn* and *fixn* must be nonnegative and not so large
+    that the bit shift would overflow an *slong*, but otherwise no
+    assumptions are made about the input.
+
+.. function:: int _arf_set_round_ui(arf_t z, ulong x, int sgnbit, slong prec, arf_rnd_t rnd)
+
+    Sets *z* to the integer *x*, negated if *sgnbit* is 1, rounded to *prec*
+    bits in the direction specified by *rnd*. There are no assumptions on *x*.
+
+.. function:: int _arf_set_round_uiui(arf_t z, slong * fix, mp_limb_t hi, mp_limb_t lo, int sgnbit, slong prec, arf_rnd_t rnd)
+
+    Sets the mantissa of *z* to the two-limb mantissa given by *hi* and *lo*,
+    negated if *sgnbit* is 1, rounded to *prec* bits in the direction specified
+    by *rnd*. Requires that not both *hi* and *lo* are zero.
+    Writes the exponent shift to *fix* without writing the exponent of *z*
+    directly.
+
+.. function:: int _arf_set_round_mpn(arf_t z, slong * exp_shift, mp_srcptr x, mp_size_t xn, int sgnbit, slong prec, arf_rnd_t rnd)
+
+    Sets the mantissa of *z* to the mantissa given by the *xn* limbs in *x*,
+    negated if *sgnbit* is 1, rounded to *prec* bits in the direction
+    specified by *rnd*. Returns the inexact flag. Requires that *xn* is positive
+    and that the top limb of *x* is nonzero. If *x* has leading zero bits,
+    writes the shift to *exp_shift*. This method does not write the exponent of
+    *z* directly. Requires that *x* does not point to the limbs of *z*.
 

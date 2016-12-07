@@ -1,6 +1,6 @@
 .. _arb:
 
-**arb.h** -- real numbers represented as floating-point balls
+**arb.h** -- real numbers
 ===============================================================================
 
 An :type:`arb_t` represents a ball over the real numbers,
@@ -47,17 +47,6 @@ and may be returned as output from functions.
 * The ball `[-\infty \pm c]`, where `c` is finite, represents the point at negative infinity. Such a ball can always be replaced by `[-\infty \pm 0]` while preserving mathematical correctness (this is currently not done automatically by the library).
 * The ball `[c \pm \infty]`, where `c` is finite or infinite, represents the whole extended real line `[-\infty,+\infty]`. Such a ball can always be replaced by `[0 \pm \infty]` while preserving mathematical correctness (this is currently not done automatically by the library). Note that there is no way to represent a half-infinite interval such as `[0,\infty]`.
 * The ball `[\operatorname{NaN} \pm c]`, where `c` is finite or infinite, represents an indeterminate value (the value could be any extended real number, or it could represent a function being evaluated outside its domain of definition, for example where the result would be complex). Such an indeterminate ball can always be replaced by `[\operatorname{NaN} \pm \infty]` while preserving mathematical correctness (this is currently not done automatically by the library).
-
-The :type:`arb_t` type is almost identical semantically to
-the legacy :type:`fmprb_t` type, but uses a more efficient
-internal representation.
-Whereas the midpoint and radius of an :type:`fmprb_t` both have the
-same type, the :type:`arb_t` type uses an :type:`arf_t` for the midpoint
-and a :type:`mag_t` for the radius.  Code designed to manipulate the
-radius of an :type:`fmprb_t` directly can be ported to the :type:`arb_t` type
-by writing the radius to a temporary :type:`arf_t` variable, manipulating
-that variable, and then converting back to the :type:`mag_t` radius.
-Alternatively, :type:`mag_t` methods can be used directly where available.
 
 Types, macros and constants
 -------------------------------------------------------------------------------
@@ -114,12 +103,36 @@ Memory management
 
     Swaps *x* and *y* efficiently.
 
+.. function:: slong arb_allocated_bytes(const arb_t x)
+
+    Returns the total number of bytes heap-allocated internally by this object.
+    The count excludes the size of the structure itself. Add
+    ``sizeof(arb_struct)`` to get the size of the object as a whole.
+
+.. function:: slong _arb_vec_allocated_bytes(arb_srcptr vec, slong len)
+
+    Returns the total number of bytes allocated for this vector, i.e. the
+    space taken up by the vector itself plus the sum of the internal heap
+    allocation sizes for all its member elements.
+
+.. function:: double _arb_vec_estimate_allocated_bytes(slong len, slong prec)
+
+    Estimates the number of bytes that need to be allocated for a vector of
+    *len* elements with *prec* bits of precision, including the space for
+    internal limb data.
+    This function returns a *double* to avoid overflow issues when both
+    *len* and *prec* are large.
+
+    This is only an approximation of the physical memory that will be used
+    by an actual vector. In practice, the space varies with the content
+    of the numbers; for example, zeros and small integers require no
+    internal heap allocation even if the precision is huge.
+    The estimate assumes that exponents will not be bignums.
+    The actual amount may also be higher or lower due to overhead in the
+    memory allocator or overcommitment by the operating system.
+
 Assignment and rounding
 -------------------------------------------------------------------------------
-
-.. function:: void arb_set_fmprb(arb_t y, const fmprb_t x)
-
-.. function:: void arb_get_fmprb(fmprb_t y, const arb_t x)
 
 .. function:: void arb_set(arb_t y, const arb_t x)
 
@@ -226,11 +239,18 @@ Assignment of special values
 Input and output
 -------------------------------------------------------------------------------
 
+The *arb_print...* functions print to standard output, while
+*arb_fprint...* functions print to the stream *file*.
+
 .. function:: void arb_print(const arb_t x)
+
+.. function:: void arb_fprint(FILE * file, const arb_t x)
 
     Prints the internal representation of *x*.
 
 .. function:: void arb_printd(const arb_t x, slong digits)
+
+.. function:: void arb_fprintd(FILE * file, const arb_t x, slong digits)
 
     Prints *x* in decimal. The printed value of the radius is not adjusted
     to compensate for the fact that the binary-to-decimal conversion
@@ -238,9 +258,13 @@ Input and output
 
 .. function:: void arb_printn(const arb_t x, slong digits, ulong flags)
 
+.. function:: void arb_fprintn(FILE * file, const arb_t x, slong digits, ulong flags)
+
     Prints a nice decimal representation of *x*.
-    By default, the output is guaranteed to be correct to within one unit
-    in the last digit. An error bound is also printed explicitly.
+    By default, the output shows the midpoint with a guaranteed error of at
+    most one unit in the last decimal place. In addition, an explicit error
+    bound is printed so that the displayed decimal interval is guaranteed to
+    enclose *x*.
     See :func:`arb_get_str` for details.
 
 Random number generation
@@ -310,6 +334,14 @@ Radius and interval operations
 
     Sets *z* to a ball containing both *x* and *y*.
 
+.. function:: int arb_intersection(arb_t z, const arb_t x, const arb_t y, slong prec)
+
+    If *x* and *y* overlap according to :func:`arb_overlaps`,
+    then *z* is set to a ball containing the intersection of *x* and *y*
+    and a nonzero value is returned.
+    Otherwise zero is returned and the value of *z* is undefined.
+    If *x* or *y* contains NaN, the result is NaN.
+
 .. function:: void arb_get_abs_ubound_arf(arf_t u, const arb_t x, slong prec)
 
     Sets *u* to the upper bound for the absolute value of *x*,
@@ -318,6 +350,16 @@ Radius and interval operations
 .. function:: void arb_get_abs_lbound_arf(arf_t u, const arb_t x, slong prec)
 
     Sets *u* to the lower bound for the absolute value of *x*,
+    rounded down to *prec* bits. If *x* contains NaN, the result is NaN.
+
+.. function:: void arb_get_ubound_arf(arf_t u, const arb_t x, long prec)
+
+    Sets *u* to the upper bound for the value of *x*,
+    rounded up to *prec* bits. If *x* contains NaN, the result is NaN.
+
+.. function:: void arb_get_lbound_arf(arf_t u, const arb_t x, long prec)
+
+    Sets *u* to the lower bound for the value of *x*,
     rounded down to *prec* bits. If *x* contains NaN, the result is NaN.
 
 .. function:: void arb_get_mag(mag_t z, const arb_t x)
@@ -340,10 +382,19 @@ Radius and interval operations
 
     Computes the exact interval represented by *x*, in the form of an integer
     interval multiplied by a power of two, i.e. `x = [a, b] \times 2^{\text{exp}}`.
+    The result is normalized by removing common trailing zeros
+    from *a* and *b*.
 
-    The outcome is undefined if the midpoint or radius of *x* is non-finite,
-    or if the difference in magnitude between the midpoint and radius
-    is so large that representing the endpoints exactly would cause overflows.
+    This method aborts if *x* is infinite or NaN, or if the difference between
+    the exponents of the midpoint and the radius is so large that allocating
+    memory for the result fails.
+
+    Warning: this method will allocate a huge amount of memory to store
+    the result if the exponent difference is huge. Memory allocation could
+    succeed even if the required space is far larger than the physical
+    memory available on the machine, resulting in swapping. It is recommended
+    to check that the midpoint and radius of *x* both are within a
+    reasonable range before calling this method.
 
 .. function:: void arb_set_interval_arf(arb_t x, const arf_t a, const arf_t b, slong prec)
 
@@ -392,6 +443,16 @@ Radius and interval operations
     nonzero. Otherwise (if *x* represents no integers or more than one integer),
     returns zero.
 
+    This method aborts if there is a unique integer but that integer
+    is so large that allocating memory for the result fails.
+
+    Warning: this method will allocate a huge amount of memory to store
+    the result if there is a unique integer and that integer is huge.
+    Memory allocation could succeed even if the required space is far
+    larger than the physical memory available on the machine, resulting
+    in swapping. It is recommended to check that the midpoint of *x* is
+    within a reasonable range before calling this method.
+
 .. function:: void arb_floor(arb_t y, const arb_t x, slong prec)
 
 .. function:: void arb_ceil(arb_t y, const arb_t x, slong prec)
@@ -406,6 +467,32 @@ Radius and interval operations
     larger out of *mid* and *rad* has at least *n* digits plus a few guard
     digits. If *x* is infinite or exactly zero, the outputs are all set
     to zero.
+
+.. function:: int arb_can_round_arf(const arb_t x, slong prec, arf_rnd_t rnd)
+
+.. function:: int arb_can_round_mpfr(const arb_t x, slong prec, mpfr_rnd_t rnd)
+
+    Returns nonzero if rounding the midpoint of *x* to *prec* bits in
+    the direction *rnd* is guaranteed to give the unique correctly
+    rounded floating-point approximation for the real number represented by *x*.
+
+    In other words, if this function returns nonzero, applying
+    :func:`arf_set_round`, or :func:`arf_get_mpfr`, or :func:`arf_get_d`
+    to the midpoint of *x* is guaranteed to return a correctly rounded *arf_t*,
+    *mpfr_t* (provided that *prec* is the precision of the output variable),
+    or *double* (provided that *prec* is 53).
+    Moreover, :func:`arf_get_mpfr` is guaranteed to return the correct ternary
+    value according to MPFR semantics.
+
+    Note that the *mpfr* version of this function takes an MPFR rounding mode
+    symbol as input, while the *arf* version takes an *arf* rounding mode
+    symbol. Otherwise, the functions are identical.
+
+    This function may perform a fast, inexact test; that is, it may return
+    zero in some cases even when correct rounding actually is possible.
+
+    To be conservative, zero is returned when *x* is non-finite, even if it
+    is an "exact" infinity.
 
 Comparisons
 -------------------------------------------------------------------------------
@@ -447,6 +534,10 @@ Comparisons
     To test whether both operands *might* represent the same mathematical
     quantity, use :func:`arb_overlaps` or :func:`arb_contains`,
     depending on the circumstance.
+
+.. function:: int arb_equal_si(const arb_t x, slong y)
+
+    Returns nonzero iff *x* is equal to the integer *y*.
 
 .. function:: int arb_is_positive(const arb_t x)
 
@@ -543,6 +634,17 @@ Arithmetic
 
     Sets *y* to the absolute value of *x*. No attempt is made to improve the
     interval represented by *x* if it contains zero.
+
+.. function:: void arb_sgn(arb_t y, const arb_t x)
+
+    Sets *y* to the sign function of *x*. The result is `[0 \pm 1]` if
+    *x* contains both zero and nonzero numbers.
+
+.. function:: void arb_min(arb_t z, const arb_t x, const arb_t y, slong prec)
+
+.. function:: void arb_max(arb_t z, const arb_t x, const arb_t y, slong prec)
+
+    Sets *z* respectively to the minimum and the maximum of *x* and *y*.
 
 .. function:: void arb_add(arb_t z, const arb_t x, const arb_t y, slong prec)
 
@@ -716,6 +818,10 @@ Powers and roots
 
     Alias for :func:`arb_root_ui`, provided for backwards compatibility.
 
+.. function:: void arb_sqr(arb_t y, const arb_t x, slong prec)
+
+    Sets *y* to be the square of *x*. 
+
 .. function:: void arb_pow_fmpz_binexp(arb_t y, const arb_t b, const fmpz_t e, slong prec)
 
 .. function:: void arb_pow_fmpz(arb_t y, const arb_t b, const fmpz_t e, slong prec)
@@ -780,6 +886,10 @@ Exponentials and logarithms
 .. function:: void arb_log1p(arb_t z, const arb_t x, slong prec)
 
     Sets `z = \log(1+x)`, computed accurately when `x \approx 0`.
+
+.. function:: void arb_log_base_ui(arb_t res, const arb_t x, ulong b, slong prec)
+
+    Sets *res* to `\log_b(x)`. The result is computed exactly when possible.
 
 .. function:: void arb_exp(arb_t z, const arb_t x, slong prec)
 
@@ -1099,29 +1209,11 @@ Zeta function
 
 .. function:: void arb_zeta_ui_asymp(arb_t x, ulong s, slong prec)
 
-    Assuming `s \ge 2`, approximates `\zeta(s)` by `1 + 2^{-s}` along with
-    a correct error bound. We use the following bounds: for `s > b`,
-    `\zeta(s) - 1 < 2^{-b}`, and generally,
-    `\zeta(s) - (1 + 2^{-s}) < 2^{2-\lfloor 3 s/2 \rfloor}`.
-
 .. function:: void arb_zeta_ui_euler_product(arb_t z, ulong s, slong prec)
 
     Computes `\zeta(s)` using the Euler product. This is fast only if *s*
-    is large compared to the precision.
-
-    Writing `P(a,b) = \prod_{a \le p \le b} (1 - p^{-s})`, we have
-    `1/\zeta(s) = P(a,M) P(M+1,\infty)`.
-
-    To bound the error caused by truncating
-    the product at `M`, we write `P(M+1,\infty) = 1 - \epsilon(s,M)`.
-    Since `0 < P(a,M) \le 1`, the absolute error for `\zeta(s)` is
-    bounded by `\epsilon(s,M)`.
-
-    According to the analysis in [Fil1992]_, it holds for all `s \ge 6` and `M \ge 1`
-    that `1/P(M+1,\infty) - 1 \le f(s,M) \equiv 2 M^{1-s} / (s/2 - 1)`.
-    Thus, we have `1/(1-\epsilon(s,M)) - 1 \le f(s,M)`, and expanding
-    the geometric series allows us to conclude that
-    `\epsilon(M) \le f(s,M)`.
+    is large compared to the precision. Both methods are trivial wrappers
+    for :func:`_acb_dirichlet_euler_product_real_ui`.
 
 .. function:: void arb_zeta_ui_bernoulli(arb_t x, ulong s, slong prec)
 
@@ -1164,16 +1256,26 @@ Zeta function
     For computing derivatives with respect to `s`,
     use :func:`arb_poly_zeta_series`.
 
-Bernoulli numbers
+Bernoulli numbers and polynomials
 -------------------------------------------------------------------------------
 
 .. function:: void arb_bernoulli_ui(arb_t b, ulong n, slong prec)
 
-    Sets `b` to the numerical value of the Bernoulli number `B_n` accurate
-    to *prec* bits, computed by a division of the exact fraction if `B_n` is in
-    the global cache or the exact numerator roughly is larger than
-    *prec* bits, and using :func:`arb_bernoulli_ui_zeta`
-    otherwise. This function reads `B_n` from the global cache
+.. function:: void arb_bernoulli_fmpz(arb_t b, const fmpz_t n, slong prec)
+
+    Sets `b` to the numerical value of the Bernoulli number `B_n`
+    approximated to *prec* bits.
+
+    The internal precision is increased automatically to give an accurate
+    result. Note that, with huge *fmpz* input, the output will have a huge
+    exponent and evaluation will accordingly be slower.
+
+    A single division from the exact fraction of `B_n` is used if this value
+    is in the global cache or the exact numerator roughly is larger than
+    *prec* bits. Otherwise, the Riemann zeta function is used
+    (see :func:`arb_bernoulli_ui_zeta`).
+
+    This function reads `B_n` from the global cache
     if the number is already cached, but does not automatically extend
     the cache by itself.
 
@@ -1184,9 +1286,17 @@ Bernoulli numbers
 
     To avoid potential infinite recursion, we explicitly call the
     Euler product implementation of the zeta function.
-    We therefore assume that the precision is small
-    enough and `n` large enough for the Euler product to converge
-    rapidly (otherwise this function will effectively hang).
+    This method will only give high accuracy if the precision is small
+    enough compared to `n` for the Euler product to converge rapidly.
+
+.. function:: void arb_bernoulli_poly_ui(arb_t res, ulong n, const arb_t x, slong prec)
+
+    Sets *res* to the value of the Bernoulli polynomial `B_n(x)`.
+
+    Warning: this function is only fast if either *n* or *x* is a small integer.
+
+    This function reads Bernoulli numbers from the global cache if they
+    are already cached, but does not automatically extend the cache by itself.
 
 .. function:: void arb_power_sum_vec(arb_ptr res, const arb_t a, const arb_t b, slong len, slong prec)
 
@@ -1261,6 +1371,32 @@ Other special functions
     Sets *res* to the Bell number `B_n`. If the number is too large to
     fit exactly in *prec* bits, a numerical approximation is computed
     efficiently.
+
+    The algorithm to compute Bell numbers, including error analysis,
+    is described in detail in [Joh2015]_.
+
+.. function:: void arb_euler_number_fmpz(arb_t res, const fmpz_t n, slong prec)
+
+.. function:: void arb_euler_number_ui(arb_t res, ulong n, slong prec)
+
+    Sets *res* to the Euler number `E_n`, which is defined by having
+    the exponential generating function `1 / \cosh(x)`.
+
+    The Euler product for the Dirichlet beta function
+    (:func:`_acb_dirichlet_euler_product_real_ui`) is used to compute
+    a numerical approximation. If *prec* is more than enough to represent
+    the result exactly, the exact value is automatically determined
+    from a lower-precision approximation.
+
+.. function:: void arb_partitions_fmpz(arb_t res, const fmpz_t n, slong prec)
+
+.. function:: void arb_partitions_ui(arb_t res, ulong n, slong prec)
+
+    Sets *res* to the partition function `p(n)`.
+    When *n* is large and `\log_2 p(n)` is more than twice *prec*,
+    the leading term in the Hardy-Ramanujan asymptotic series is used
+    together with an error bound. Otherwise, the exact value is computed
+    and rounded.
 
 Internals for computing elementary functions
 -------------------------------------------------------------------------------
@@ -1452,10 +1588,6 @@ Vector functions
 .. function:: void _arb_vec_dot(arb_t res, arb_srcptr vec1, arb_srcptr vec2, slong len2, slong prec)
 
     Sets *res* to the dot product of *vec1* and *vec2*.
-
-.. function:: void _arb_vec_norm(arb_t res, arb_srcptr vec, slong len, slong prec)
-
-    Sets *res* to the dot product of *vec* with itself.
 
 .. function:: void _arb_vec_get_mag(mag_t bound, arb_srcptr vec, slong len, slong prec)
 
