@@ -1,38 +1,27 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2013 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #ifndef FMPZ_EXTRAS_H
 #define FMPZ_EXTRAS_H
 
 #include <limits.h>
-#include "flint.h"
-#include "fmpz.h"
+#include "flint/flint.h"
+#include "flint/fmpz.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+/* currently defined in the arb module, but global to the library */
+double arb_test_multiplier(void);
 
 static __inline__ void
 fmpz_add_inline(fmpz_t z, const fmpz_t x, const fmpz_t y)
@@ -127,35 +116,6 @@ fmpz_add2_fmpz_si_inline(fmpz_t z, const fmpz_t x, const fmpz_t y, slong c)
     fmpz_add_si(z, z, c);
 }
 
-/* sets z = +/- ({src, n} >> shift) where 0 <= shift < FLINT_BITS
-   and the top limb of src is nonzero */
-/* TODO: optimize for result = 1 limb */
-
-static __inline__ void
-fmpz_set_mpn_rshift(fmpz_t z, mp_srcptr src, mp_size_t n, unsigned int shift, int negative)
-{
-    __mpz_struct * zptr;
-    zptr = _fmpz_promote(z);
-
-    if (zptr->_mp_alloc < n)
-        mpz_realloc2(zptr, n * FLINT_BITS);
-
-    if (shift == 0)
-    {
-        flint_mpn_copyi(zptr->_mp_d, src, n);
-    }
-    else
-    {
-        mpn_rshift(zptr->_mp_d, src, n, shift);
-        while (zptr->_mp_d[n - 1] == 0) /* todo: can only do one iter? */
-            n--;
-    }
-
-    zptr->_mp_size = negative ? -n : n;
-    _fmpz_demote_val(z);
-}
-
-/* sets z = +/- {src, n} where n >= 2 and the top limb of src is nonzero */
 static __inline__ void
 fmpz_set_mpn_large(fmpz_t z, mp_srcptr src, mp_size_t n, int negative)
 {
@@ -169,7 +129,6 @@ fmpz_set_mpn_large(fmpz_t z, mp_srcptr src, mp_size_t n, int negative)
     zz->_mp_size = negative ? -n : n;
 }
 
-/* round away from zero */
 static __inline__ void
 fmpz_adiv_q_2exp(fmpz_t z, const fmpz_t x, mp_bitcnt_t exp)
 {
@@ -179,25 +138,6 @@ fmpz_adiv_q_2exp(fmpz_t z, const fmpz_t x, mp_bitcnt_t exp)
         fmpz_cdiv_q_2exp(z, x, exp);
     else
         fmpz_fdiv_q_2exp(z, x, exp);
-}
-
-/* sets z = x + y*2^shift */
-static __inline__ void fmpz_add_mul2exp(fmpz_t z, const fmpz_t x, const fmpz_t y, ulong shift)
-{
-    fmpz_t t;
-    fmpz_init(t);
-    fmpz_mul_2exp(t, y, shift);
-    fmpz_add(z, x, t);
-    fmpz_clear(t);
-}
-
-static __inline__ void fmpz_sub_mul2exp(fmpz_t z, const fmpz_t x, const fmpz_t y, ulong shift)
-{
-    fmpz_t t;
-    fmpz_init(t);
-    fmpz_mul_2exp(t, y, shift);
-    fmpz_sub(z, x, t);
-    fmpz_clear(t);
 }
 
 slong _fmpz_sub_small_large(const fmpz_t x, const fmpz_t y);
@@ -276,6 +216,15 @@ fmpz_min(fmpz_t z, const fmpz_t x, const fmpz_t y)
     }
 
 void fmpz_lshift_mpn(fmpz_t z, mp_srcptr d, mp_size_t dn, int sgnbit, mp_bitcnt_t shift);
+
+static __inline__ slong
+fmpz_allocated_bytes(const fmpz_t x)
+{
+    if (COEFF_IS_MPZ(*x))
+        return sizeof(__mpz_struct) + COEFF_TO_PTR(*x)->_mp_alloc * sizeof(mp_limb_t);
+    else
+        return 0;
+}
 
 #ifdef __cplusplus
 }

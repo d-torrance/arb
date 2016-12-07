@@ -1,30 +1,16 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2012 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include <math.h>
-#include "double_extras.h"
+#include "flint/double_extras.h"
 #include "hypgeom.h"
 
 slong
@@ -36,14 +22,14 @@ hypgeom_root_bound(const mag_t z, int r)
     }
     else
     {
-        fmpr_t t;
+        arf_t t;
         slong v;
-        fmpr_init(t);
-        mag_get_fmpr(t, z);
-        fmpr_root(t, t, r, MAG_BITS, FMPR_RND_UP);
-        fmpr_add_ui(t, t, 1, MAG_BITS, FMPR_RND_UP);
-        v = fmpr_get_si(t, FMPR_RND_UP);
-        fmpr_clear(t);
+        arf_init(t);
+        arf_set_mag(t, z);
+        arf_root(t, t, r, MAG_BITS, ARF_RND_UP);
+        arf_add_ui(t, t, 1, MAG_BITS, ARF_RND_UP);
+        v = arf_get_si(t, ARF_RND_UP);
+        arf_clear(t);
         return v;
     }
 }

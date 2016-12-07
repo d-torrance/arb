@@ -41,13 +41,13 @@ Memory management
 
 .. function:: void acb_poly_fit_length(acb_poly_t poly, slong len)
 
-    Makes sures that the coefficient array of the polynomial contains at
+    Makes sure that the coefficient array of the polynomial contains at
     least *len* initialized coefficients.
 
 .. function:: void _acb_poly_set_length(acb_poly_t poly, slong len)
 
     Directly changes the length of the polynomial, without allocating or
-    deallocating coefficients. The value shold not exceed the allocation length.
+    deallocating coefficients. The value should not exceed the allocation length.
 
 .. function:: void _acb_poly_normalise(acb_poly_t poly)
 
@@ -56,6 +56,12 @@ Memory management
 .. function:: void acb_poly_swap(acb_poly_t poly1, acb_poly_t poly2)
 
     Swaps *poly1* and *poly2* efficiently.
+
+.. function:: slong acb_poly_allocated_bytes(const acb_poly_t x)
+
+    Returns the total number of bytes heap-allocated internally by this object.
+    The count excludes the size of the structure itself. Add
+    ``sizeof(acb_poly_struct)`` to get the size of the object as a whole.
 
 
 Basic properties and manipulation
@@ -76,6 +82,15 @@ Basic properties and manipulation
     so the return value of this function is effectively
     an upper bound.
 
+.. function:: int acb_poly_is_zero(const acb_poly_t poly)
+
+.. function:: int acb_poly_is_one(const acb_poly_t poly)
+
+.. function:: int acb_poly_is_x(const acb_poly_t poly)
+
+    Returns 1 if *poly* is exactly the polynomial 0, 1 or *x*
+    respectively. Returns 0 otherwise.
+
 .. function:: void acb_poly_zero(acb_poly_t poly)
 
     Sets *poly* to the zero polynomial.
@@ -91,6 +106,12 @@ Basic properties and manipulation
 .. function:: void acb_poly_set_round(acb_poly_t dest, const acb_poly_t src, slong prec)
 
     Sets *dest* to a copy of *src*, rounded to *prec* bits.
+
+.. function:: void acb_poly_set_trunc(acb_poly_t dest, const acb_poly_t src, slong n)
+
+.. function:: void acb_poly_set_trunc_round(acb_poly_t dest, const acb_poly_t src, slong n, slong prec)
+
+    Sets *dest* to a copy of *src*, truncated to length *n* and rounded to *prec* bits.
 
 .. function:: void acb_poly_set_coeff_si(acb_poly_t poly, slong n, slong c)
 
@@ -126,7 +147,12 @@ Basic properties and manipulation
 .. function:: void acb_poly_truncate(acb_poly_t poly, slong n)
 
     Truncates *poly* to have length at most *n*, i.e. degree
-    strictly smaller than *n*.
+    strictly smaller than *n*. We require that *n* is nonnegative.
+
+.. function:: slong acb_poly_valuation(const acb_poly_t poly)
+
+    Returns the degree of the lowest term that is not exactly zero in *poly*.
+    Returns -1 if *poly* is the zero polynomial.
 
 Input and output
 -------------------------------------------------------------------------------
@@ -134,7 +160,12 @@ Input and output
 .. function:: void acb_poly_printd(const acb_poly_t poly, slong digits)
 
     Prints the polynomial as an array of coefficients, printing each
-    coefficient using *arb_printd*.
+    coefficient using *acb_printd*.
+
+.. function:: void acb_poly_fprintd(FILE * file, const acb_poly_t poly, slong digits)
+
+    Prints the polynomial as an array of coefficients to the stream *file*,
+    printing each coefficient using *acb_fprintd*.
 
 Random generation
 -------------------------------------------------------------------------------
@@ -233,6 +264,14 @@ Arithmetic
 
     Sets *C* to the difference of *A* and *B*.
 
+.. function:: void acb_poly_add_series(acb_poly_t C, const acb_poly_t A, const acb_poly_t B, slong len, slong prec)
+
+    Sets *C* to the sum of *A* and *B*, truncated to length *len*.
+
+.. function:: void acb_poly_sub_series(acb_poly_t C, const acb_poly_t A, const acb_poly_t B, slong len, slong prec)
+
+    Sets *C* to the difference of *A* and *B*, truncated to length *len*.
+
 .. function:: void acb_poly_neg(acb_poly_t C, const acb_poly_t A)
 
     Sets *C* to the negation of *A*.
@@ -240,6 +279,14 @@ Arithmetic
 .. function:: void acb_poly_scalar_mul_2exp_si(acb_poly_t C, const acb_poly_t A, slong c)
 
     Sets *C* to *A* multiplied by `2^c`.
+
+.. function:: void acb_poly_scalar_mul(acb_poly_t C, const acb_poly_t A, const acb_t c, slong prec)
+
+    Sets *C* to *A* multiplied by *c*.
+
+.. function:: void acb_poly_scalar_div(acb_poly_t C, const acb_poly_t A, const acb_t c, slong prec)
+
+    Sets *C* to *A* divided by *c*.
 
 .. function:: void _acb_poly_mullow_classical(acb_ptr C, acb_srcptr A, slong lenA, acb_srcptr B, slong lenB, slong n, slong prec)
 
@@ -323,7 +370,7 @@ Arithmetic
 
 .. function:: void _acb_poly_divrem(acb_ptr Q, acb_ptr R, acb_srcptr A, slong lenA, acb_srcptr B, slong lenB, slong prec)
 
-.. function:: void acb_poly_divrem(acb_poly_t Q, acb_poly_t R, const acb_poly_t A, const acb_poly_t B, slong prec)
+.. function:: int acb_poly_divrem(acb_poly_t Q, acb_poly_t R, const acb_poly_t A, const acb_poly_t B, slong prec)
 
     Performs polynomial division with remainder, computing a quotient `Q` and
     a remainder `R` such that `A = BQ + R`. The implementation reverses the
@@ -341,6 +388,28 @@ Arithmetic
 Composition
 -------------------------------------------------------------------------------
 
+.. function:: void _acb_poly_taylor_shift_horner(acb_ptr g, const acb_t c, slong n, slong prec)
+
+.. function:: void acb_poly_taylor_shift_horner(acb_poly_t g, const acb_poly_t f, const acb_t c, slong prec)
+
+.. function:: void _acb_poly_taylor_shift_divconquer(acb_ptr g, const acb_t c, slong n, slong prec)
+
+.. function:: void acb_poly_taylor_shift_divconquer(acb_poly_t g, const acb_poly_t f, const acb_t c, slong prec)
+
+.. function:: void _acb_poly_taylor_shift_convolution(acb_ptr g, const acb_t c, slong n, slong prec)
+
+.. function:: void acb_poly_taylor_shift_convolution(acb_poly_t g, const acb_poly_t f, const acb_t c, slong prec)
+
+.. function:: void _acb_poly_taylor_shift(acb_ptr g, const acb_t c, slong n, slong prec)
+
+.. function:: void acb_poly_taylor_shift(acb_poly_t g, const acb_poly_t f, const acb_t c, slong prec)
+
+    Sets *g* to the Taylor shift `f(x+c)`, computed respectively using
+    an optimized form of Horner's rule, divide-and-conquer, a single
+    convolution, and an automatic choice between the three algorithms.
+
+    The underscore methods act in-place on *g* = *f* which has length *n*.
+
 .. function:: void _acb_poly_compose_horner(acb_ptr res, acb_srcptr poly1, slong len1, acb_srcptr poly2, slong len2, slong prec)
 
 .. function:: void acb_poly_compose_horner(acb_poly_t res, const acb_poly_t poly1, const acb_poly_t poly2, slong prec)
@@ -356,6 +425,10 @@ Composition
     Sets *res* to the composition `h(x) = f(g(x))` where `f` is given by
     *poly1* and `g` is given by *poly2*, respectively using Horner's rule,
     divide-and-conquer, and an automatic choice between the two algorithms.
+
+    The default algorithm also handles special-form input `g = ax^n + c`
+    efficiently by performing a Taylor shift followed by a rescaling.
+
     The underscore methods do not support aliasing of the output
     with either input polynomial.
 
@@ -375,10 +448,12 @@ Composition
     to order `O(x^n)` where `f` is given by *poly1* and `g` is given by *poly2*,
     respectively using Horner's rule, the Brent-Kung baby step-giant step
     algorithm, and an automatic choice between the two algorithms.
+
+    The default algorithm also handles special-form input `g = ax^n` efficiently.
+
     We require that the constant term in `g(x)` is exactly zero.
     The underscore methods do not support aliasing of the output
     with either input polynomial.
-
 
 .. function:: void _acb_poly_revert_series_lagrange(acb_ptr h, acb_srcptr f, slong flen, slong n, slong prec)
 
@@ -543,6 +618,43 @@ Differentiation
 .. function:: void acb_poly_integral(acb_poly_t res, const acb_poly_t poly, slong prec)
 
     Sets *res* to the integral of *poly*.
+
+
+Transforms
+-------------------------------------------------------------------------------
+
+.. function:: void _acb_poly_borel_transform(acb_ptr res, acb_srcptr poly, slong len, slong prec)
+
+.. function:: void acb_poly_borel_transform(acb_poly_t res, const acb_poly_t poly, slong prec)
+
+    Computes the Borel transform of the input polynomial, mapping `\sum_k a_k x^k`
+    to `\sum_k (a_k / k!) x^k`. The underscore method allows aliasing.
+
+.. function:: void _acb_poly_inv_borel_transform(acb_ptr res, acb_srcptr poly, slong len, slong prec)
+
+.. function:: void acb_poly_inv_borel_transform(acb_poly_t res, const acb_poly_t poly, slong prec)
+
+    Computes the inverse Borel transform of the input polynomial, mapping `\sum_k a_k x^k`
+    to `\sum_k a_k k! x^k`. The underscore method allows aliasing.
+
+.. function:: void _acb_poly_binomial_transform_basecase(acb_ptr b, acb_srcptr a, slong alen, slong len, slong prec)
+
+.. function:: void acb_poly_binomial_transform_basecase(acb_poly_t b, const acb_poly_t a, slong len, slong prec)
+
+.. function:: void _acb_poly_binomial_transform_convolution(acb_ptr b, acb_srcptr a, slong alen, slong len, slong prec)
+
+.. function:: void acb_poly_binomial_transform_convolution(acb_poly_t b, const acb_poly_t a, slong len, slong prec)
+
+.. function:: void _acb_poly_binomial_transform(acb_ptr b, acb_srcptr a, slong alen, slong len, slong prec)
+
+.. function:: void acb_poly_binomial_transform(acb_poly_t b, const acb_poly_t a, slong len, slong prec)
+
+    Computes the binomial transform of the input polynomial, truncating
+    the output to length *len*. See :func:`arb_poly_binomial_transform` for
+    details.
+
+    The underscore methods do not support aliasing, and assume that
+    the lengths are nonzero.
 
 
 Elementary functions
@@ -752,6 +864,40 @@ Elementary functions
     Compute the respective trigonometric functions of the input
     multiplied by `\pi`.
 
+.. function:: void _acb_poly_sinh_cosh_series_basecase(acb_ptr s, acb_ptr c, acb_srcptr h, slong hlen, slong n, slong prec)
+
+.. function:: void acb_poly_sinh_cosh_series_basecase(acb_poly_t s, acb_poly_t c, const acb_poly_t h, slong n, slong prec)
+
+.. function:: void _acb_poly_sinh_cosh_series_exponential(acb_ptr s, acb_ptr c, acb_srcptr h, slong hlen, slong n, slong prec)
+
+.. function:: void acb_poly_sinh_cosh_series_exponential(acb_poly_t s, acb_poly_t c, const acb_poly_t h, slong n, slong prec)
+
+.. function:: void _acb_poly_sinh_cosh_series(acb_ptr s, acb_ptr c, acb_srcptr h, slong hlen, slong n, slong prec)
+
+.. function:: void acb_poly_sinh_cosh_series(acb_poly_t s, acb_poly_t c, const acb_poly_t h, slong n, slong prec)
+
+.. function:: void _acb_poly_sinh_series(acb_ptr s, acb_srcptr h, slong hlen, slong n, slong prec)
+
+.. function:: void acb_poly_sinh_series(acb_poly_t s, const acb_poly_t h, slong n, slong prec)
+
+.. function:: void _acb_poly_cosh_series(acb_ptr c, acb_srcptr h, slong hlen, slong n, slong prec)
+
+.. function:: void acb_poly_cosh_series(acb_poly_t c, const acb_poly_t h, slong n, slong prec)
+
+    Sets *s* and *c* respectively to the hyperbolic sine and cosine of the
+    power series *h*, truncated to length *n*.
+
+    The implementations mirror those for sine and cosine, except that
+    the *exponential* version computes both functions using the exponential
+    function instead of the hyperbolic tangent.
+
+.. function:: void _acb_poly_sinc_series(acb_ptr s, acb_srcptr h, slong hlen, slong n, slong prec)
+
+.. function:: void acb_poly_sinc_series(acb_poly_t s, const acb_poly_t h, slong n, slong prec)
+
+    Sets *s* to the sinc function of the power series *h*, truncated
+    to length *n*.
+
 Gamma function
 -------------------------------------------------------------------------------
 
@@ -921,13 +1067,9 @@ Other special functions
 .. function:: void acb_poly_erf_series(acb_poly_t res, const acb_poly_t z, slong n, slong prec)
 
     Sets *res* to the error function of the power series *z*, truncated to length *n*.
-
-.. function:: void _acb_poly_upper_gamma_series(acb_ptr res, acb_t s, acb_srcptr z, slong zlen, slong n, slong prec)
-
-.. function:: void acb_poly_upper_gamma_series(acb_poly_t res, const acb_t s, const acb_poly_t z, slong n, slong prec)
-
-    Sets *res* to the upper incomplete gamma function `\Gamma(s,z)` where *s* is
-    a constant and *z* is a power series, truncated to length *n*.
+    These methods are provided for backwards compatibility.
+    See :func:`acb_hypgeom_erf_series`, :func:`acb_hypgeom_erfc_series`,
+    :func:`acb_hypgeom_erfi_series`.
 
 .. function:: void _acb_poly_agm1_series(acb_ptr res, acb_srcptr z, slong zlen, slong len, slong prec)
 

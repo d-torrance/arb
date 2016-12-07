@@ -1,38 +1,23 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2012 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #ifndef BERNOULLI_H
 #define BERNOULLI_H
 
 #include <math.h>
-#include "flint.h"
-#include "fmpz.h"
-#include "fmpz_vec.h"
-#include "fmpq.h"
-#include "arith.h"
-#include "fmprb.h"
+#include "flint/flint.h"
+#include "flint/fmpz.h"
+#include "flint/fmpz_vec.h"
+#include "flint/fmpq.h"
+#include "flint/arith.h"
 #include "arb.h"
 
 #ifdef __cplusplus
@@ -117,11 +102,6 @@ void bernoulli_rev_clear(bernoulli_rev_t iter);
   } while (0); \
 
 slong bernoulli_bound_2exp_si(ulong n);
-
-
-void bernoulli_fmprb_ui_zeta(fmprb_t b, ulong n, slong prec);
-
-void bernoulli_fmprb_ui(fmprb_t b, ulong n, slong prec);
 
 void _bernoulli_fmpq_ui_zeta(fmpz_t num, fmpz_t den, ulong n);
 

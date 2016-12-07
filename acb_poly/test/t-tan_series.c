@@ -1,27 +1,13 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2012, 2013 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "acb_poly.h"
 
@@ -35,16 +21,24 @@ int main()
 
     flint_randinit(state);
 
-    for (iter = 0; iter < 2000; iter++)
+    for (iter = 0; iter < 2000 * arb_test_multiplier(); iter++)
     {
         slong m, n, rbits1, rbits2;
         acb_poly_t a, b, c, d, e;
 
-        rbits1 = 2 + n_randint(state, 200);
-        rbits2 = 2 + n_randint(state, 200);
+        rbits1 = 2 + n_randint(state, 100);
+        rbits2 = 2 + n_randint(state, 100);
 
-        m = 1 + n_randint(state, 50);
-        n = 1 + n_randint(state, 50);
+        if (n_randint(state, 10) == 0)
+        {
+            m = 1 + n_randint(state, 50);
+            n = 1 + n_randint(state, 50);
+        }
+        else
+        {
+            m = 1 + n_randint(state, 20);
+            n = 1 + n_randint(state, 20);
+        }
 
         acb_poly_init(a);
         acb_poly_init(b);
@@ -53,8 +47,6 @@ int main()
         acb_poly_init(e);
 
         acb_poly_randtest(a, state, m, rbits1, 10);
-        acb_poly_set_coeff_si(a, 0, 0); /* TODO: implement complex atan */
-
         acb_poly_tan_series(b, a, n, rbits2);
 
         /* check tan(x) = 2*tan(x/2)/(1-tan(x/2)^2) */

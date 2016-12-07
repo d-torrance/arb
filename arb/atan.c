@@ -1,27 +1,13 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2012-2014 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "arb.h"
 
@@ -64,47 +50,6 @@ arb_atan_inf_eps(arb_t z, const arf_t x, slong prec)
     arb_add_error_2exp_fmpz(z, mag);
 
     fmpz_clear(mag);
-}
-
-int _arf_get_integer_mpn(mp_ptr y, mp_srcptr x, mp_size_t xn, slong exp);
-
-int
-_arf_set_mpn_fixed(arf_t z, mp_srcptr xp, mp_size_t xn, mp_size_t fixn, int negative, slong prec)
-{
-    slong exp, exp_shift;
-    int inexact;
-
-    exp = (slong)(xn - fixn) * FLINT_BITS;
-
-    while (xn > 0 && xp[xn-1] == 0)
-    {
-        xn--;
-        exp -= FLINT_BITS;
-    }
-
-    if (xn == 0)
-    {
-        arf_zero(z);
-        return 0;
-    }
-    else
-    {
-        inexact = _arf_set_round_mpn(z, &exp_shift, xp, xn, negative, prec, ARB_RND);
-
-        fmpz_set_si(ARF_EXPREF(z), exp + exp_shift);
-        return inexact;
-    }
-}
-
-/* TODO: move out */
-void
-mag_add_ui_2exp_si(mag_t z, const mag_t x, ulong y, slong e)
-{
-    mag_t t;
-    mag_init(t);
-    mag_set_ui_2exp_si(t, y, e);
-    mag_add(z, x, t);
-    mag_clear(t);
 }
 
 void
@@ -339,7 +284,7 @@ arb_atan_arf(arb_t z, const arf_t x, slong prec)
         mag_add_ui_2exp_si(arb_radref(z), arb_radref(z), 1, -r*(2*N+1));
 
         /* Set the midpoint */
-        inexact = _arf_set_mpn_fixed(arb_midref(z), t, tn, wn, negative, prec);
+        inexact = _arf_set_mpn_fixed(arb_midref(z), t, tn, wn, negative, prec, ARB_RND);
         if (inexact)
             arf_mag_add_ulp(arb_radref(z), arb_radref(z), arb_midref(z), prec);
 
@@ -373,6 +318,12 @@ arb_atan(arb_t z, const arb_t x, slong prec)
             mag_one(u);
             mag_add_lower(t, t, u);
             mag_div(t, arb_radref(x), t);
+        }
+
+        if (mag_cmp_2exp_si(t, 0) > 0)
+        {
+            mag_const_pi(u);
+            mag_min(t, t, u);
         }
 
         arb_atan_arf(z, arb_midref(x), prec);

@@ -1,27 +1,13 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2012 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "arb.h"
 
@@ -36,7 +22,7 @@ int main()
     flint_randinit(state);
 
     /* compare with mpfr */
-    for (iter = 0; iter < 100000; iter++)
+    for (iter = 0; iter < 100000 * arb_test_multiplier(); iter++)
     {
         arb_t a, b;
         fmpq_t q;
@@ -46,7 +32,7 @@ int main()
         arb_init(a);
         arb_init(b);
         fmpq_init(q);
-        mpfr_init2(t, prec + 300);
+        mpfr_init2(t, prec + 100);
 
         do {
             arb_randtest(a, state, 1 + n_randint(state, 200), 10);
@@ -56,6 +42,14 @@ int main()
         arb_get_rand_fmpq(q, state, a, 1 + n_randint(state, 200));
 
         fmpq_get_mpfr(t, q, MPFR_RNDN);
+
+        /* todo: estimate cancellation precisely */
+        if (mpfr_cmp_d(t, 1 - 1e-10) > 0 && mpfr_cmp_d(t, 1 + 1e-10) < 0)
+        {
+            mpfr_set_prec(t, prec + 1000);
+            fmpq_get_mpfr(t, q, MPFR_RNDN);
+        }
+
         mpfr_log(t, t, MPFR_RNDN);
 
         arb_log(b, a, prec);
@@ -83,7 +77,7 @@ int main()
     }
 
     /* compare with mpfr (higher precision) */
-    for (iter = 0; iter < 1000; iter++)
+    for (iter = 0; iter < 1000 * arb_test_multiplier(); iter++)
     {
         arb_t a, b;
         fmpq_t q;
@@ -93,7 +87,7 @@ int main()
         arb_init(a);
         arb_init(b);
         fmpq_init(q);
-        mpfr_init2(t, prec + 7000);
+        mpfr_init2(t, prec + 100);
 
         do {
             arb_randtest(a, state, 1 + n_randint(state, 6000), 10);
@@ -103,6 +97,14 @@ int main()
         arb_get_rand_fmpq(q, state, a, 1 + n_randint(state, 200));
 
         fmpq_get_mpfr(t, q, MPFR_RNDN);
+
+        /* todo: estimate cancellation precisely */
+        if (mpfr_cmp_d(t, 1 - 1e-10) > 0 && mpfr_cmp_d(t, 1 + 1e-10) < 0)
+        {
+            mpfr_set_prec(t, prec + 10000);
+            fmpq_get_mpfr(t, q, MPFR_RNDN);
+        }
+
         mpfr_log(t, t, MPFR_RNDN);
 
         arb_log(b, a, prec);
@@ -130,7 +132,7 @@ int main()
     }
 
     /* test large numbers */
-    for (iter = 0; iter < 10000; iter++)
+    for (iter = 0; iter < 10000 * arb_test_multiplier(); iter++)
     {
         arb_t a, b, ab, lab, la, lb, lalb;
         slong prec = 2 + n_randint(state, 6000);

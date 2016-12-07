@@ -1,31 +1,18 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2013 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #ifndef ARB_CALC_H
 #define ARB_CALC_H
 
+#include <stdio.h>
 #include "arb.h"
 #include "arb_poly.h"
 #include "arb_mat.h"
@@ -112,13 +99,19 @@ arf_interval_get_arb(arb_t x, const arf_interval_t v, slong prec)
 }
 
 static __inline__ void
+arf_interval_fprintd(FILE * file, const arf_interval_t v, slong n)
+{
+    flint_fprintf(file, "[");
+    arf_fprintd(file, &v->a, n);
+    flint_fprintf(file, ", ");
+    arf_fprintd(file, &v->b, n);
+    flint_fprintf(file, "]");
+}
+
+static __inline__ void
 arf_interval_printd(const arf_interval_t v, slong n)
 {
-    flint_printf("[");
-    arf_printd(&v->a, n);
-    flint_printf(", ");
-    arf_printd(&v->b, n);
-    flint_printf("]");
+    arf_interval_fprintd(stdout, v, n);
 }
 
 /* bisection */

@@ -1,50 +1,44 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2012 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "arf.h"
 
 int
 arf_mul_naive(arf_t z, const arf_t x, const arf_t y, slong prec, arf_rnd_t rnd)
 {
-    fmpr_t a, b;
-    slong r;
+    if (rnd == ARF_RND_NEAR)
+    {
+        arf_mul(z, x, y, ARF_PREC_EXACT, rnd);
+        return arf_set_round(z, z, prec, rnd);
+    }
+    else
+    {
+        fmpr_t a, b;
+        slong r;
 
-    fmpr_init(a);
-    fmpr_init(b);
+        fmpr_init(a);
+        fmpr_init(b);
 
-    arf_get_fmpr(a, x);
-    arf_get_fmpr(b, y);
+        arf_get_fmpr(a, x);
+        arf_get_fmpr(b, y);
 
-    r = fmpr_mul_naive(a, a, b, prec, rnd);
+        r = fmpr_mul_naive(a, a, b, prec, rnd);
 
-    arf_set_fmpr(z, a);
+        arf_set_fmpr(z, a);
 
-    fmpr_clear(a);
-    fmpr_clear(b);
+        fmpr_clear(a);
+        fmpr_clear(b);
 
-    return (r == FMPR_RESULT_EXACT) ? 0 : 1;
+        return (r == FMPR_RESULT_EXACT) ? 0 : 1;
+    }
 }
 
 int main()
@@ -57,7 +51,7 @@ int main()
 
     flint_randinit(state);
 
-    for (iter = 0; iter < 10000; iter++)
+    for (iter = 0; iter < 10000 * arb_test_multiplier(); iter++)
     {
         arf_t x, y, z, v;
         slong prec, r1, r2;
@@ -77,12 +71,13 @@ int main()
             if (n_randint(state, 50) == 0)
                 prec = ARF_PREC_EXACT;
 
-            switch (n_randint(state, 4))
+            switch (n_randint(state, 5))
             {
                 case 0:  rnd = ARF_RND_DOWN; break;
                 case 1:  rnd = ARF_RND_UP; break;
                 case 2:  rnd = ARF_RND_FLOOR; break;
-                default: rnd = ARF_RND_CEIL; break;
+                case 3:  rnd = ARF_RND_CEIL; break;
+                default: rnd = ARF_RND_NEAR; break;
             }
 
             switch (n_randint(state, 5))

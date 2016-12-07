@@ -1,6 +1,6 @@
 .. _acb-hypgeom:
 
-**acb_hypgeom.h** -- hypergeometric functions in the complex numbers
+**acb_hypgeom.h** -- hypergeometric functions of complex variables
 ==================================================================================
 
 The generalized hypergeometric function is formally defined by
@@ -29,40 +29,17 @@ and
 
 .. math ::
 
-    {}_pH_{q}(a_0,\ldots,a_{p-1}; b_0 \ldots b_{q-1}; z) = {}_{p+1}F_{q}(a_0,\ldots,a_{p-1},1; b_0 \ldots b_{q-1}; z) = \sum_{k=0}^{\infty} T(k)
+    {}_pf_{q}(a_0,\ldots,a_{p-1}; b_0 \ldots b_{q-1}; z) = {}_{p+1}F_{q}(a_0,\ldots,a_{p-1},1; b_0 \ldots b_{q-1}; z) = \sum_{k=0}^{\infty} T(k)
 
 For the conventional generalized hypergeometric function
-`{}_pF_{q}`, compute  `{}_pH_{q+1}` with the explicit parameter `b_q = 1`,
+`{}_pF_{q}`, compute  `{}_pf_{q+1}` with the explicit parameter `b_q = 1`,
 or remove a 1 from the `a_i` parameters if there is one.
 
 .. function:: void acb_hypgeom_pfq_bound_factor(mag_t C, acb_srcptr a, slong p, acb_srcptr b, slong q, const acb_t z, ulong n)
 
     Computes a factor *C* such that
-
-    .. math ::
-
-        \left|\sum_{k=n}^{\infty} T(k)\right| \le C |T(n)|.
-
-    We check that `\operatorname{Re}(b+n) > 0` for all lower
-    parameters *b*. If this does not hold, *C* is set to infinity.
-    Otherwise, we cancel out pairs of parameters
-    `a` and `b` against each other. We have
-
-    .. math ::
-
-        \left|\frac{a+k}{b+k}\right| = \left|1 + \frac{a-b}{b+k}\right| \le 1 + \frac{|a-b|}{|b+n|}
-
-    and
-
-    .. math ::
-
-        \left|\frac{1}{b+k}\right| \le \frac{1}{|b+n|}
-
-    for all `k \ge n`. This gives us a constant *D* such that
-    `T(k+1) \le D T(k)` for all `k \ge n`.
-    If `D \ge 1`, we set *C* to infinity. Otherwise, we take
-    `C = \sum_{k=0}^{\infty} D^k = (1-D)^{-1}`.
-
+    `\left|\sum_{k=n}^{\infty} T(k)\right| \le C |T(n)|`.
+    See :ref:`algorithms_hypergeometric_convergent`.
     As currently implemented, the bound becomes infinite when `n` is
     too small, even if the series converges.
 
@@ -123,7 +100,7 @@ or remove a 1 from the `a_i` parameters if there is one.
 
     .. math ::
 
-        {}_pH_{q}(z)
+        {}_pf_{q}(z)
             = \sum_{k=0}^{\infty} T(k)
             = \sum_{k=0}^{n-1} T(k) + \varepsilon
 
@@ -133,11 +110,32 @@ or remove a 1 from the `a_i` parameters if there is one.
     If  `n < 0`, this function chooses a number of terms automatically
     using :func:`acb_hypgeom_pfq_choose_n`.
 
+.. function:: void acb_hypgeom_pfq_series_sum_forward(acb_poly_t s, acb_poly_t t, const acb_poly_struct * a, slong p, const acb_poly_struct * b, slong q, const acb_poly_t z, int regularized, slong n, slong len, slong prec)
+
+.. function:: void acb_hypgeom_pfq_series_sum_bs(acb_poly_t s, acb_poly_t t, const acb_poly_struct * a, slong p, const acb_poly_struct * b, slong q, const acb_poly_t z, int regularized, slong n, slong len, slong prec)
+
+.. function:: void acb_hypgeom_pfq_series_sum_rs(acb_poly_t s, acb_poly_t t, const acb_poly_struct * a, slong p, const acb_poly_struct * b, slong q, const acb_poly_t z, int regularized, slong n, slong len, slong prec)
+
+.. function:: void acb_hypgeom_pfq_series_sum(acb_poly_t s, acb_poly_t t, const acb_poly_struct * a, slong p, const acb_poly_struct * b, slong q, const acb_poly_t z, int regularized, slong n, slong len, slong prec)
+
+    Computes `s = \sum_{k=0}^{n-1} T(k)` and `t = T(n)` given parameters
+    and argument that are power series.
+    Does not allow aliasing between input and output variables.
+    We require `n \ge 0` and that *len* is positive.
+
+    If *regularized* is set, the regularized sum is computed, avoiding
+    division by zero at the poles of the gamma function.
+
+    The *forward*, *bs*, *rs* and default versions use forward recurrence,
+    binary splitting, rectangular splitting, and an automatic algorithm
+    choice.
+
 .. function:: void acb_hypgeom_pfq_series_direct(acb_poly_t res, const acb_poly_struct * a, slong p, const acb_poly_struct * b, slong q, const acb_poly_t z, int regularized, slong n, slong len, slong prec)
 
-    Computes `{}_pH_{q}(z)` directly using the defining series, given
+    Computes `{}_pf_{q}(z)` directly using the defining series, given
     parameters and argument that are power series.
     The result is a power series of length *len*.
+    We require that *len* is positive.
 
     An error bound is computed automatically as a function of the number
     of terms *n*. If `n < 0`, the number of terms is chosen
@@ -149,82 +147,10 @@ or remove a 1 from the `a_i` parameters if there is one.
 Asymptotic series
 -------------------------------------------------------------------------------
 
-Let `U(a,b,z)` denote the confluent hypergeometric function of the second
-kind with the principal branch cut, and
-let `U^{*} = z^a U(a,b,z)`.
-For all `z \ne 0` and `b \notin \mathbb{Z}` (but valid for all `b` as a limit),
-we have (DLMF 13.2.42)
-
-.. math ::
-
-    U(a,b,z)
-        = \frac{\Gamma(1-b)}{\Gamma(a-b+1)} M(a,b,z)
-        + \frac{\Gamma(b-1)}{\Gamma(a)} z^{1-b} M(a-b+1,2-b,z).
-
-Moreover, for all `z \ne 0` we have
-
-.. math ::
-
-    \frac{{}_1F_1(a,b,z)}{\Gamma(b)}
-        = \frac{(-z)^{-a}}{\Gamma(b-a)} U^{*}(a,b,z)
-        + \frac{z^{a-b} e^z}{\Gamma(a)} U^{*}(b-a,b,-z)
-
-which is equivalent to DLMF 13.2.41 (but simpler in form).
-
-We have the asymptotic expansion
-
-.. math ::
-
-    U^{*}(a,b,z) \sim {}_2F_0(a, a-b+1, -1/z)
-
-where `{}_2F_0(a,b,z)` denotes a formal hypergeometric series, i.e.
-
-.. math ::
-
-    U^{*}(a,b,z) = \sum_{k=0}^{n-1} \frac{(a)_k (a-b+1)_k}{k! (-z)^k} + \varepsilon_n(z).
-
-The error term `\varepsilon_n(z)` is bounded according to DLMF 13.7.
-A case distinction is made depending on whether `z` lies in one
-of three regions which we index by `R`.
-Our formula for the error bound increases with the value of `R`, so we
-can always choose the larger out of two indices if `z` lies in
-the union of two regions.
-
-Let `r = |b-2a|`.
-If `\operatorname{Re}(z) \ge r`, set `R = 1`.
-Otherwise, if `\operatorname{Im}(z) \ge r` or `\operatorname{Re}(z) \ge 0 \land |z| \ge r`, set `R = 2`.
-Otherwise, if `|z| \ge 2r`, set `R = 3`.
-Otherwise, the bound is infinite.
-If the bound is finite, we have
-
-.. math ::
-
-    |\varepsilon_n(z)| \le 2 \alpha C_n \left|\frac{(a)_n (a-b+1)_n}{n! z^n} \right| \exp(2 \alpha \rho C_1 / |z|)
-
-in terms of the following auxiliary quantities
-
-.. math ::
-
-    \sigma = |(b-2a)/z|
-
-    C_n = \begin{cases}
-    1                              & \text{if } R = 1 \\
-    \chi(n)                        & \text{if } R = 2 \\
-    (\chi(n) + \rho \nu^2 n) \nu^n & \text{if } R = 3
-    \end{cases}
-
-    \nu = \left(\tfrac{1}{2} + \tfrac{1}{2}\sqrt{1-4\sigma^2}\right)^{-1/2} \le 1 + 2 \sigma^2
-
-    \chi(n) = \sqrt{\pi} \Gamma(\tfrac{1}{2}n+1) / \Gamma(\tfrac{1}{2} n + \tfrac{1}{2})
-
-    \sigma' = \begin{cases}
-    \sigma & \text{if } R \ne 3 \\
-    \nu \sigma & \text{if } R = 3
-    \end{cases}
-
-    \alpha = (1 - \sigma')^{-1}
-
-    \rho = \tfrac{1}{2} |2a^2-2ab+b| + \sigma' (1+ \tfrac{1}{4} \sigma') (1-\sigma')^{-2}
+`U(a,b,z)` is the confluent hypergeometric function of the second
+kind with the principal branch cut, and `U^{*} = z^a U(a,b,z)`.
+For details about how error bounds are computed,
+see :ref:`algorithms_hypergeometric_asymptotic_confluent`.
 
 .. function:: void acb_hypgeom_u_asymp(acb_t res, const acb_t a, const acb_t b, const acb_t z, slong n, slong prec)
 
@@ -237,6 +163,24 @@ in terms of the following auxiliary quantities
     Heuristically determines whether the asymptotic series can be used
     to evaluate `U(a,b,z)` to *prec* accurate bits (assuming that *a* and *b*
     are small).
+
+Generalized hypergeometric function
+-------------------------------------------------------------------------------
+
+.. function:: void acb_hypgeom_pfq(acb_poly_t res, acb_srcptr a, slong p, acb_srcptr b, slong q, const acb_t z, int regularized, slong prec)
+
+    Computes the generalized hypergeometric function `{}_pF_{q}(z)`,
+    or the regularized version if *regularized* is set.
+
+    This function automatically delegates to a specialized implementation
+    when the order (*p*, *q*) is one of (0,0), (1,0), (0,1), (1,1), (2,1).
+    Otherwise, it falls back to direct summation.
+
+    While this is a top-level function meant to take care of special cases
+    automatically, it does not generally perform the optimization
+    of deleting parameters that appear in both *a* and *b*. This can be
+    done ahead of time by the user in applications where duplicate
+    parameters are likely to occur.
 
 Confluent hypergeometric functions
 -------------------------------------------------------------------------------
@@ -277,6 +221,10 @@ Confluent hypergeometric functions
     `\mathbf{M}(a,b,z) = \frac{1}{\Gamma(b)} {}_1F_1(a,b,z)` if *regularized*
     is set.
 
+.. function:: void acb_hypgeom_1f1(acb_t res, const acb_t a, const acb_t b, const acb_t z, int regularized, slong prec)
+
+    Alias for :func:`acb_hypgeom_m`.
+
 .. function:: void acb_hypgeom_0f1_asymp(acb_t res, const acb_t a, const acb_t z, int regularized, slong prec)
 
 .. function:: void acb_hypgeom_0f1_direct(acb_t res, const acb_t a, const acb_t z, int regularized, slong prec)
@@ -299,33 +247,56 @@ Confluent hypergeometric functions
     Bessel-*I* function is used in the right half-plane, to avoid loss
     of accuracy due to evaluating the square root on the branch cut.
 
-The error function
+Error functions and Fresnel integrals
 -------------------------------------------------------------------------------
+
+.. function:: void acb_hypgeom_erf_propagated_error(mag_t re, mag_t im, const acb_t z)
+
+    Sets *re* and *im* to upper bounds for the error in the real and imaginary
+    part resulting from approximating the error function of *z* by
+    the error function evaluated at the midpoint of *z*. Uses
+    the first derivative.
 
 .. function:: void acb_hypgeom_erf_1f1a(acb_t res, const acb_t z, slong prec)
 
 .. function:: void acb_hypgeom_erf_1f1b(acb_t res, const acb_t z, slong prec)
 
-.. function:: void acb_hypgeom_erf_asymp(acb_t res, const acb_t z, slong prec, slong prec2)
-
-.. function:: void acb_hypgeom_erf(acb_t res, const acb_t z, slong prec)
+.. function:: void acb_hypgeom_erf_asymp(acb_t res, const acb_t z, int complementary, slong prec, slong prec2)
 
     Computes the error function respectively using
 
     .. math ::
 
-        \operatorname{erf}(z) = \frac{2z}{\sqrt{\pi}}
+        \operatorname{erf}(z) &= \frac{2z}{\sqrt{\pi}}
             {}_1F_1(\tfrac{1}{2}, \tfrac{3}{2}, -z^2)
 
-        \operatorname{erf}(z) = \frac{2z e^{-z^2}}{\sqrt{\pi}}
+        \operatorname{erf}(z) &= \frac{2z e^{-z^2}}{\sqrt{\pi}}
             {}_1F_1(1, \tfrac{3}{2}, z^2)
 
-        \operatorname{erf}(z) = \frac{z}{\sqrt{z^2}}
+        \operatorname{erf}(z) &= \frac{z}{\sqrt{z^2}}
             \left(1 - \frac{e^{-z^2}}{\sqrt{\pi}}
-            U(\tfrac{1}{2}, \tfrac{1}{2}, z^2)\right).
+            U(\tfrac{1}{2}, \tfrac{1}{2}, z^2)\right) =
+            \frac{z}{\sqrt{z^2}} - \frac{e^{-z^2}}{z \sqrt{\pi}}
+            U^{*}(\tfrac{1}{2}, \tfrac{1}{2}, z^2).
 
-    and an automatic algorithm choice. The *asymp* version takes a second
-    precision to use for the *U* term.
+    The *asymp* version takes a second precision to use for the *U* term.
+    It also takes an extra flag *complementary*, computing the complementary
+    error function if set.
+
+.. function:: void acb_hypgeom_erf(acb_t res, const acb_t z, slong prec)
+
+    Computes the error function using an automatic algorithm choice.
+    If *z* is too small to use the asymptotic expansion, a working precision
+    sufficient to circumvent cancellation in the hypergeometric series is
+    determined automatically, and a bound for the propagated error is
+    computed with :func:`acb_hypgeom_erf_propagated_error`.
+
+.. function:: void _acb_hypgeom_erf_series(acb_ptr res, acb_srcptr z, slong zlen, slong len, slong prec)
+
+.. function:: void acb_hypgeom_erf_series(acb_poly_t res, const acb_poly_t z, slong len, slong prec)
+
+    Computes the error function of the power series *z*,
+    truncated to length *len*.
 
 .. function:: void acb_hypgeom_erfc(acb_t res, const acb_t z, slong prec)
 
@@ -333,11 +304,44 @@ The error function
     `\operatorname{erfc}(z) = 1 - \operatorname{erf}(z)`.
     This function avoids catastrophic cancellation for large positive *z*.
 
+.. function:: void _acb_hypgeom_erfc_series(acb_ptr res, acb_srcptr z, slong zlen, slong len, slong prec)
+
+.. function:: void acb_hypgeom_erfc_series(acb_poly_t res, const acb_poly_t z, slong len, slong prec)
+
+    Computes the complementary error function of the power series *z*,
+    truncated to length *len*.
+
 .. function:: void acb_hypgeom_erfi(acb_t res, const acb_t z, slong prec)
 
     Computes the imaginary error function
     `\operatorname{erfi}(z) = -i\operatorname{erf}(iz)`. This is a trivial wrapper
     of :func:`acb_hypgeom_erf`.
+
+.. function:: void _acb_hypgeom_erfi_series(acb_ptr res, acb_srcptr z, slong zlen, slong len, slong prec)
+
+.. function:: void acb_hypgeom_erfi_series(acb_poly_t res, const acb_poly_t z, slong len, slong prec)
+
+    Computes the imaginary error function of the power series *z*,
+    truncated to length *len*.
+
+.. function:: void acb_hypgeom_fresnel(acb_t res1, acb_t res2, const acb_t z, int normalized, slong prec)
+
+    Sets *res1* to the Fresnel sine integral `S(z)` and *res2* to
+    the Fresnel cosine integral `C(z)`. Optionally, just a single function
+    can be computed by passing *NULL* as the other output variable.
+    The definition `S(z) = \int_0^z \sin(t^2) dt` is used if *normalized* is 0,
+    and `S(z) = \int_0^z \sin(\tfrac{1}{2} \pi t^2) dt` is used if
+    *normalized* is 1 (the latter is the Abramowitz & Stegun convention).
+    `C(z)` is defined analogously.
+
+.. function:: void _acb_hypgeom_fresnel_series(acb_ptr res1, acb_ptr res2, acb_srcptr z, slong zlen, int normalized, slong len, slong prec)
+
+.. function:: void acb_hypgeom_fresnel_series(acb_poly_t res1, acb_poly_t res2, const acb_poly_t z, int normalized, slong len, slong prec)
+
+    Sets *res1* to the Fresnel sine integral and *res2* to the Fresnel
+    cosine integral of the power series *z*, truncated to length *len*.
+    Optionally, just a single function can be computed by passing *NULL*
+    as the other output variable.
 
 Bessel functions
 -------------------------------------------------------------------------------
@@ -358,6 +362,8 @@ Bessel functions
     .. math ::
 
         A_{\pm} = z^{\nu} (z^2)^{-\tfrac{1}{2}-\nu} (\mp i z)^{\tfrac{1}{2}+\nu} (2 \pi)^{-1/2} = (\pm iz)^{-1/2-\nu} z^{\nu} (2 \pi)^{-1/2}
+
+    .. math ::
 
         B_{\pm} = e^{\pm i z} U^{*}(\nu+\tfrac{1}{2}, 2\nu+1, \mp 2iz).
 
@@ -498,12 +504,10 @@ only hold piecewise (due to the Stokes phenomenon). Computation of the
 Airy functions can also be optimized more than Bessel functions in general.
 We therefore provide a dedicated interface for evaluating Airy functions.
 
-The following functions optionally compute
+The following methods optionally compute
 `(\operatorname{Ai}(z), \operatorname{Ai}'(z), \operatorname{Bi}(z), \operatorname{Bi}'(z))`
-simultaneously. Any of the four functions can be omitted by passing
-*NULL* for the unwanted output variables.
-Note that higher derivatives of the Airy functions can be computed
-via recurrence relations.
+simultaneously. Any of the four function values can be omitted by passing
+*NULL* for the unwanted output variables, speeding up the evaluation.
 
 .. function:: void acb_hypgeom_airy_direct(acb_t ai, acb_t ai_prime, acb_t bi, acb_t bi_prime, const acb_t z, slong n, slong prec)
 
@@ -513,92 +517,11 @@ via recurrence relations.
 .. function:: void acb_hypgeom_airy_asymp(acb_t ai, acb_t ai_prime, acb_t bi, acb_t bi_prime, const acb_t z, slong n, slong prec)
 
     Computes the Airy functions using asymptotic expansions truncated at *n* terms.
-    Error bounds, based on Olver (DLMF section 9.7), are included in the output.
-    For `\arg(z) < \pi` and `\zeta = (2/3) z^{3/2}`, we have
+    Error bounds are included in the output.
+    For details about how the error bounds are computed, see
+    :ref:`algorithms_hypergeometric_asymptotic_airy`.
 
-    .. math ::
-
-        \operatorname{Ai}(z) = \frac{e^{-\zeta}}{2 \sqrt{\pi} z^{1/4}} \left[S_n(\zeta) + R_n(z)\right], \quad
-        \operatorname{Ai}'(z) = -\frac{z^{1/4} e^{-\zeta}}{2 \sqrt{\pi}} \left[(S'_n(\zeta) + R'_n(z)\right]
-
-        S_n(\zeta) = \sum_{k=0}^{n-1} (-1)^k \frac{u(k)}{\zeta^k}, \quad
-        S'_n(\zeta) = \sum_{k=0}^{n-1} (-1)^k \frac{v(k)}{\zeta^k}
-
-        u(k) = \frac{(1/6)_k (5/6)_k}{2^k k!}, \quad
-        v(k) = \frac{6k+1}{1-6k} u(k).
-
-    Assuming that *n* is positive, the error terms are bounded by
-
-    .. math ::
-
-        |R_n(z)|  \le C |u(n)| |\zeta|^{-n}, \quad |R'_n(z)| \le C |v(n)| |\zeta|^{-n}
-
-    where
-
-    .. math ::
-
-        C = \begin{cases}
-            2 \exp(7 / (36 |\zeta|)) & |\arg(z)| \le \pi/3 \\
-            2 \chi(n) \exp(7 \pi / (72 |\zeta|)) & \pi/3 \le |\arg(z)| \le 2\pi/3 \\
-            4 \chi(n) \exp(7 \pi / (36 |\operatorname{re}(\zeta)|)) |\cos(\arg(\zeta))|^{-n} & 2\pi/3 \le |\arg(z)| < \pi.
-            \end{cases}
-
-    For computing Bi when *z* is roughly in the positive half-plane, we use the
-    connection formulas
-
-    .. math ::
-
-        \operatorname{Bi}(z) = -i (2 w^{+1} \operatorname{Ai}(z w^{-2}) - \operatorname{Ai}(z))
-
-        \operatorname{Bi}(z) = +i (2 w^{-1} \operatorname{Ai}(z w^{+2}) - \operatorname{Ai}(z))
-
-    where `w = \exp(\pi i/3)`. Combining roots of unity gives
-
-    .. math ::
-
-        \operatorname{Bi}(z) = \frac{1}{2 \sqrt{\pi} z^{1/4}} [2X + iY]
-
-        \operatorname{Bi}(z) = \frac{1}{2 \sqrt{\pi} z^{1/4}} [2X - iY]
-
-        X = \exp(+\zeta) [S_n(-\zeta) + R_n(z w^{\mp 2})], \quad Y = \exp(-\zeta) [S_n(\zeta) + R_n(z)]
-
-    where the upper formula is valid
-    for `-\pi/3 < \arg(z) < \pi` and the lower formula is valid for `-\pi < \arg(z) < \pi/3`.
-    We proceed analogously for the derivative of Bi.
-
-    In the negative half-plane, we use the connection formulas
-
-    .. math ::
-
-        \operatorname{Ai}(z) = e^{+\pi i/3} \operatorname{Ai}(z_1)  +  e^{-\pi i/3} \operatorname{Ai}(z_2)
-
-        \operatorname{Bi}(z) = e^{-\pi i/6} \operatorname{Ai}(z_1)  +  e^{+\pi i/6} \operatorname{Ai}(z_2)
-
-    where `z_1 = -z e^{+\pi i/3}`, `z_2 = -z e^{-\pi i/3}`.
-    Provided that `|\arg(-z)| < 2 \pi / 3`, we have
-    `|\arg(z_1)|, |\arg(z_2)| < \pi`, and thus the asymptotic expansion
-    for Ai can be used. As before, we collect roots of unity to obtain
-
-    .. math ::
-
-        \operatorname{Ai}(z) = A_1 [S_n(i \zeta)  + R_n(z_1)]
-                             + A_2 [S_n(-i \zeta) + R_n(z_2)]
-
-        \operatorname{Bi}(z) = A_3 [S_n(i \zeta)  + R_n(z_1)]
-                             + A_4 [S_n(-i \zeta) + R_n(z_2)]
-
-    where `\zeta = (2/3) (-z)^{3/2}` and
-
-    .. math ::
-
-        A_1 = \frac{\exp(-i (\zeta - \pi/4))}{2 \sqrt{\pi} (-z)^{1/4}}, \quad
-        A_2 = \frac{\exp(+i (\zeta - \pi/4))}{2 \sqrt{\pi} (-z)^{1/4}}, \quad
-        A_3 = -i A_1, \quad
-        A_4 = +i A_2.
-
-    The differentiated formulas are analogous.
-
-.. function:: void acb_hypgeom_airy_bound(mag_t ai, mag_t aip, mag_t bi, mag_t bip, const acb_t z)
+.. function:: void acb_hypgeom_airy_bound(mag_t ai, mag_t ai_prime, mag_t bi, mag_t bi_prime, const acb_t z)
 
     Computes bounds for the Airy functions using first-order asymptotic
     expansions together with error bounds. This function uses some
@@ -611,41 +534,75 @@ via recurrence relations.
 
     We use :func:`acb_hypgeom_airy_asymp` whenever this gives full accuracy
     and :func:`acb_hypgeom_airy_direct` otherwise.
-
-    In the latter case, we first use double precision arithmetic to
+    In the latter case, we first use hardware double precision arithmetic to
     determine an accurate estimate of the working precision needed
     to compute the Airy functions accurately for given *z*. This estimate is
     obtained by comparing the leading-order asymptotic estimate of the Airy
     functions with the magnitude of the largest term in the power series.
     The estimate is generic in the sense that it does not take into account
     vanishing near the roots of the functions.
-
     We subsequently evaluate the power series at the midpoint of *z* and
     bound the propagated error using derivatives. Derivatives are
     bounded using :func:`acb_hypgeom_airy_bound`.
 
-Incomplete gamma functions
+.. function:: void acb_hypgeom_airy_jet(acb_ptr ai, acb_ptr bi, const acb_t z, slong len, slong prec)
+
+    Writes to *ai* and *bi* the respective Taylor expansions of the Airy functions
+    at the point *z*, truncated to length *len*.
+    Either of the outputs can be *NULL* to avoid computing that function.
+    The variable *z* is not allowed to be aliased with the outputs.
+    To simplify the implementation, this method does not compute the
+    series expansions of the primed versions directly; these are
+    easily obtained by computing one extra coefficient and differentiating
+    the output with :func:`_acb_poly_derivative`.
+
+.. function:: void _acb_hypgeom_airy_series(acb_ptr ai, acb_ptr ai_prime, acb_ptr bi, acb_ptr bi_prime, acb_srcptr z, slong zlen, slong len, slong prec)
+
+.. function:: void acb_hypgeom_airy_series(acb_poly_t ai, acb_poly_t ai_prime, acb_poly_t bi, acb_poly_t bi_prime, const acb_poly_t z, slong len, slong prec)
+
+    Computes the Airy functions evaluated at the power series *z*,
+    truncated to length *len*. As with the other Airy methods, any of the
+    outputs can be *NULL*.
+
+Incomplete gamma and beta functions
 -------------------------------------------------------------------------------
 
-.. function:: void acb_hypgeom_gamma_upper_asymp(acb_t res, const acb_t s, const acb_t z, int modified, slong prec)
+.. function:: void acb_hypgeom_gamma_upper_asymp(acb_t res, const acb_t s, const acb_t z, int regularized, slong prec)
 
-.. function:: void acb_hypgeom_gamma_upper_1f1a(acb_t res, const acb_t s, const acb_t z, int modified, slong prec)
+.. function:: void acb_hypgeom_gamma_upper_1f1a(acb_t res, const acb_t s, const acb_t z, int regularized, slong prec)
 
-.. function:: void acb_hypgeom_gamma_upper_1f1b(acb_t res, const acb_t s, const acb_t z, int modified, slong prec)
+.. function:: void acb_hypgeom_gamma_upper_1f1b(acb_t res, const acb_t s, const acb_t z, int regularized, slong prec)
 
-.. function:: void acb_hypgeom_gamma_upper_singular(acb_t res, slong s, const acb_t z, int modified, slong prec)
+.. function:: void acb_hypgeom_gamma_upper_singular(acb_t res, slong s, const acb_t z, int regularized, slong prec)
 
-.. function:: void acb_hypgeom_gamma_upper(acb_t res, const acb_t s, const acb_t z, int modified, slong prec)
+.. function:: void acb_hypgeom_gamma_upper(acb_t res, const acb_t s, const acb_t z, int regularized, slong prec)
 
-    Computes the upper incomplete gamma function respectively using
+    If *regularized* is 0, computes the upper incomplete gamma function
+    `\Gamma(s,z)`.
+
+    If *regularized* is 1, computes the regularized upper incomplete
+    gamma function `Q(s,z) = \Gamma(s,z) / \Gamma(s)`.
+
+    If *regularized* is 2, computes the generalized exponential integral
+    `z^{-s} \Gamma(s,z) = E_{1-s}(z)` instead (this option is mainly
+    intended for internal use; :func:`acb_hypgeom_expint` is the intended
+    interface for computing the exponential integral).
+
+    The different methods respectively implement the formulas
 
     .. math ::
 
         \Gamma(s,z) = e^{-z} U(1-s,1-s,z)
 
+    .. math ::
+
         \Gamma(s,z) = \Gamma(s) - \frac{z^s}{s} {}_1F_1(s, s+1, -z)
 
+    .. math ::
+
         \Gamma(s,z) = \Gamma(s) - \frac{z^s e^{-z}}{s} {}_1F_1(1, s+1, z)
+
+    .. math ::
 
         \Gamma(s,z) = \frac{(-1)^n}{n!} (\psi(n+1) - \log(z))
                     + \frac{(-1)^n}{(n+1)!} z \, {}_2F_2(1,1,2,2+n,-z)
@@ -656,8 +613,67 @@ Incomplete gamma functions
     other special input such as `z = 0` and `s = 1, 2, 3`.
     The *singular* version evaluates the finite sum directly and therefore
     assumes that *s* is not too large.
-    If *modified* is set, computes the exponential integral
-    `z^{-s} \Gamma(s,z) = E_{1-s}(z)` instead.
+
+.. function:: void _acb_hypgeom_gamma_upper_series(acb_ptr res, const acb_t s, acb_srcptr z, slong zlen, int regularized, slong n, slong prec)
+
+.. function:: void acb_hypgeom_gamma_upper_series(acb_poly_t res, const acb_t s, const acb_poly_t z, int regularized, slong n, slong prec)
+
+    Sets *res* to an upper incomplete gamma function where *s* is
+    a constant and *z* is a power series, truncated to length *n*.
+    The *regularized* argument has the same interpretation as in
+    :func:`acb_hypgeom_gamma_upper`.
+
+.. function:: void acb_hypgeom_gamma_lower(acb_t res, const acb_t s, const acb_t z, int regularized, slong prec)
+
+    If *regularized* is 0, computes the lower incomplete gamma function
+    `\gamma(s,z) = \frac{z^s}{s} {}_1F_1(s, s+1, -z)`.
+
+    If *regularized* is 1, computes the regularized lower incomplete
+    gamma function `P(s,z) = \gamma(s,z) / \Gamma(s)`.
+
+    If *regularized* is 2, computes a further regularized lower incomplete
+    gamma function `\gamma^{*}(s,z) = z^{-s} P(s,z)`.
+
+.. function:: void _acb_hypgeom_gamma_lower_series(acb_ptr res, const acb_t s, acb_srcptr z, slong zlen, int regularized, slong n, slong prec)
+
+.. function:: void acb_hypgeom_gamma_lower_series(acb_poly_t res, const acb_t s, const acb_poly_t z, int regularized, slong n, slong prec)
+
+    Sets *res* to an lower incomplete gamma function where *s* is
+    a constant and *z* is a power series, truncated to length *n*.
+    The *regularized* argument has the same interpretation as in
+    :func:`acb_hypgeom_gamma_lower`.
+
+.. function:: void acb_hypgeom_beta_lower(acb_t res, const acb_t a, const acb_t b, const acb_t z, int regularized, slong prec)
+
+    Computes the (lower) incomplete beta function, defined by
+    `B(a,b;z) = \int_0^z t^{a-1} (1-t)^{b-1}`,
+    optionally the regularized incomplete beta function
+    `I(a,b;z) = B(a,b;z) / B(a,b;1)`.
+
+    In general, the integral must be interpreted using analytic continuation.
+    The precise definitions for all parameter values are
+
+    .. math ::
+
+        B(a,b;z) = \frac{z^a}{a} {}_2F_1(a, 1-b, a+1, z)
+
+    .. math ::
+
+        I(a,b;z) = \frac{\Gamma(a+b)}{\Gamma(b)} z^a {}_2{\widetilde F}_1(a, 1-b, a+1, z).
+
+    Note that both functions with this definition are undefined
+    for nonpositive integer *a*, and *I* is undefined for nonpositive integer
+    `a + b`.
+
+.. function:: void _acb_hypgeom_beta_lower_series(acb_ptr res, const acb_t a, const acb_t b, acb_srcptr z, slong zlen, int regularized, slong n, slong prec)
+
+.. function:: void acb_hypgeom_beta_lower_series(acb_poly_t res, const acb_t a, const acb_t b, const acb_poly_t z, int regularized, slong n, slong prec)
+
+    Sets *res* to the lower incomplete beta function `B(a,b;z)` (optionally
+    the regularized version `I(a,b;z)`) where *a* and *b* are constants
+    and *z* is a power series, truncating the result to length *n*.
+    The underscore method requires positive lengths and does not support
+    aliasing.
 
 Exponential and trigonometric integrals
 -------------------------------------------------------------------------------
@@ -683,10 +699,19 @@ The branch cut conventions of the following functions match Mathematica.
         \operatorname{Ei}(z) = -e^z U(1,1,-z) - \log(-z)
             + \frac{1}{2} \left(\log(z) - \log\left(\frac{1}{z}\right) \right)
 
+    .. math ::
+
         \operatorname{Ei}(z) = z {}_2F_2(1, 1; 2, 2; z) + \gamma
             + \frac{1}{2} \left(\log(z) - \log\left(\frac{1}{z}\right) \right)
 
     and an automatic algorithm choice.
+
+.. function:: void _acb_hypgeom_ei_series(acb_ptr res, acb_srcptr z, slong zlen, slong len, slong prec)
+
+.. function:: void acb_hypgeom_ei_series(acb_poly_t res, const acb_poly_t z, slong len, slong prec)
+
+    Computes the exponential integral of the power series *z*,
+    truncated to length *len*.
 
 .. function:: void acb_hypgeom_si_asymp(acb_t res, const acb_t z, slong prec)
 
@@ -703,9 +728,18 @@ The branch cut conventions of the following functions match Mathematica.
             e^{iz} U(1,1,-iz) - e^{-iz} U(1,1,iz) + 
             \log(-iz) - \log(iz) \right]
 
+    .. math ::
+
         \operatorname{Si}(z) = z {}_1F_2(\tfrac{1}{2}; \tfrac{3}{2}, \tfrac{3}{2}; -\tfrac{z^2}{4})
 
     and an automatic algorithm choice.
+
+.. function:: void _acb_hypgeom_si_series(acb_ptr res, acb_srcptr z, slong zlen, slong len, slong prec)
+
+.. function:: void acb_hypgeom_si_series(acb_poly_t res, const acb_poly_t z, slong len, slong prec)
+
+    Computes the sine integral of the power series *z*,
+    truncated to length *len*.
 
 .. function:: void acb_hypgeom_ci_asymp(acb_t res, const acb_t z, slong prec)
 
@@ -722,17 +756,33 @@ The branch cut conventions of the following functions match Mathematica.
             e^{iz} U(1,1,-iz) + e^{-iz} U(1,1,iz) + 
             \log(-iz) + \log(iz) \right]
 
+    .. math ::
+
         \operatorname{Ci}(z) = -\tfrac{z^2}{4}
             {}_2F_3(1, 1; 2, 2, \tfrac{3}{2}; -\tfrac{z^2}{4})
             + \log(z) + \gamma
 
     and an automatic algorithm choice.
 
+.. function:: void _acb_hypgeom_ci_series(acb_ptr res, acb_srcptr z, slong zlen, slong len, slong prec)
+
+.. function:: void acb_hypgeom_ci_series(acb_poly_t res, const acb_poly_t z, slong len, slong prec)
+
+    Computes the cosine integral of the power series *z*,
+    truncated to length *len*.
+
 .. function:: void acb_hypgeom_shi(acb_t res, const acb_t z, slong prec)
 
     Computes the hyperbolic sine integral
     `\operatorname{Shi}(z) = -i \operatorname{Si}(iz)`.
     This is a trivial wrapper of :func:`acb_hypgeom_si`.
+
+.. function:: void _acb_hypgeom_shi_series(acb_ptr res, acb_srcptr z, slong zlen, slong len, slong prec)
+
+.. function:: void acb_hypgeom_shi_series(acb_poly_t res, const acb_poly_t z, slong len, slong prec)
+
+    Computes the hyperbolic sine integral of the power series *z*,
+    truncated to length *len*.
 
 .. function:: void acb_hypgeom_chi_asymp(acb_t res, const acb_t z, slong prec)
 
@@ -749,11 +799,20 @@ The branch cut conventions of the following functions match Mathematica.
             e^{z} U(1,1,-z) + e^{-z} U(1,1,z) + 
             \log(-z) - \log(z) \right]
 
+    .. math ::
+
         \operatorname{Chi}(z) = \tfrac{z^2}{4}
             {}_2F_3(1, 1; 2, 2, \tfrac{3}{2}; \tfrac{z^2}{4})
             + \log(z) + \gamma
 
     and an automatic algorithm choice.
+
+.. function:: void _acb_hypgeom_chi_series(acb_ptr res, acb_srcptr z, slong zlen, slong len, slong prec)
+
+.. function:: void acb_hypgeom_chi_series(acb_poly_t res, const acb_poly_t z, slong len, slong prec)
+
+    Computes the hyperbolic cosine integral of the power series *z*,
+    truncated to length *len*.
 
 .. function:: void acb_hypgeom_li(acb_t res, const acb_t z, int offset, slong prec)
 
@@ -762,6 +821,13 @@ The branch cut conventions of the following functions match Mathematica.
 
     If *offset* is nonzero, computes the offset logarithmic integral
     `\operatorname{Li}(z) = \operatorname{li}(z) - \operatorname{li}(2)`.
+
+.. function:: void _acb_hypgeom_li_series(acb_ptr res, acb_srcptr z, slong zlen, int offset, slong len, slong prec)
+
+.. function:: void acb_hypgeom_li_series(acb_poly_t res, const acb_poly_t z, int offset, slong len, slong prec)
+
+    Computes the logarithmic integral (optionally the offset version)
+    of the power series *z*, truncated to length *len*.
 
 Gauss hypergeometric function
 -------------------------------------------------------------------------------
@@ -791,7 +857,7 @@ if the flag *regularized* is set.
 
     Computes `F(z)` using direct summation of the hypergeometric series.
 
-.. function:: void acb_hypgeom_2f1_transform(acb_t res, const acb_t a, const acb_t b, const acb_t c, const acb_t z, int regularized, int which, slong prec)
+.. function:: void acb_hypgeom_2f1_transform(acb_t res, const acb_t a, const acb_t b, const acb_t c, const acb_t z, int flags, int which, slong prec)
 
 .. function:: void acb_hypgeom_2f1_transform_limit(acb_t res, const acb_t a, const acb_t b, const acb_t c, const acb_t z, int regularized, int which, slong prec)
 
@@ -799,10 +865,12 @@ if the flag *regularized* is set.
     Legal values are 1 for `z/(z-1)`,
     2 for `1/z`, 3 for `1/(1-z)`, 4 for `1-z`, and 5 for `1-1/z`.
 
-    The *limit* version assumes that *which* is not 1.
+    The *transform_limit* version assumes that *which* is not 1.
     If *which* is 2 or 3, it assumes that `b-a` represents an exact integer.
     If *which* is 4 or 5, it assumes that `c-a-b` represents an exact integer.
     In these cases, it computes the correct limit value.
+
+    See :func:`acb_hypgeom_2f1` for the meaning of *flags*.
 
 .. function:: void acb_hypgeom_2f1_corner(acb_t res, const acb_t a, const acb_t b, const acb_t c, const acb_t z, int regularized, slong prec)
 
@@ -817,10 +885,38 @@ if the flag *regularized* is set.
     :func:`acb_hypgeom_2f1_transform` should be used.
     If the return value is 6, the corner case algorithm should be used.
 
-.. function:: void acb_hypgeom_2f1(acb_t res, const acb_t a, const acb_t b, const acb_t c, const acb_t z, int regularized, slong prec)
+.. function:: void acb_hypgeom_2f1(acb_t res, const acb_t a, const acb_t b, const acb_t c, const acb_t z, int flags, slong prec)
 
-    Computes `F(z)` (or `\operatorname{\mathbf{F}}(z)` if *regularized* is set)
+    Computes `F(z)` or `\operatorname{\mathbf{F}}(z)`
     using an automatic algorithm choice.
+
+    The following bit fields can be set in *flags*:
+
+    - *ACB_HYPGEOM_2F1_REGULARIZED* - computes the regularized
+      hypergeometric function `\operatorname{\mathbf{F}}(z)`.
+      Setting *flags* to 1 is the same as just toggling this option.
+
+    - *ACB_HYPGEOM_2F1_AB* - `a-b` is an integer.
+
+    - *ACB_HYPGEOM_2F1_ABC* - `a+b-c` is an integer.
+
+    - *ACB_HYPGEOM_2F1_AC* - `a-c` is an integer.
+
+    - *ACB_HYPGEOM_2F1_BC* - `b-c` is an integer.
+
+    The last four flags can be set to indicate that the respective parameter
+    differences are known to represent exact integers, even if the input intervals
+    are inexact. This allows the correct limits to be evaluated when
+    applying transformation formulas. For example, to evaluate
+    `{}_2F_1(\sqrt{2}, 1/2, \sqrt{2}+3/2, 9/10)`, the *ABC* flag should be set.
+    If not set, the result will be an indeterminate interval due to
+    internally dividing by an interval containing zero.
+    If the parameters are exact floating-point numbers (including exact
+    integers or half-integers), then the limits are computed automatically, and
+    setting these flags is unnecessary.
+
+    Currently, only the *AB* and *ABC* flags are used this way;
+    the *AC* and *BC* flags might be used in the future.
 
 Orthogonal polynomials and functions
 -------------------------------------------------------------------------------
@@ -834,6 +930,8 @@ Orthogonal polynomials and functions
     .. math ::
 
         T_n(z) = {}_2F_1\left(-n,n,\frac{1}{2},\frac{1-z}{2}\right)
+
+    .. math ::
 
         U_n(z) = (n+1) {}_2F_1\left(-n,n+2,\frac{3}{2},\frac{1-z}{2}\right).
 

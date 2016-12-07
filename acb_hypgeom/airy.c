@@ -1,30 +1,16 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2015 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
 
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
+
+#include "flint/double_extras.h"
 #include "acb_hypgeom.h"
-#include "double_extras.h"
 
 #define LOG2 0.69314718055994530942
 #define EXP1 2.7182818284590452354
@@ -117,7 +103,7 @@ estimate_airy(double x, double y, int ai)
 /* error propagation based on derivatives */
 void
 acb_hypgeom_airy_direct_prop(acb_t ai, acb_t aip, acb_t bi, acb_t bip,
-    const acb_t z, slong n, long prec)
+    const acb_t z, slong n, slong prec)
 {
     mag_t aib, aipb, bib, bipb, zb, rad;
     acb_t zz;
@@ -188,7 +174,7 @@ acb_hypgeom_airy_direct_prop(acb_t ai, acb_t aip, acb_t bi, acb_t bip,
 }
 
 void
-acb_hypgeom_airy(acb_t ai, acb_t aip, acb_t bi, acb_t bip, const acb_t z, long prec)
+acb_hypgeom_airy(acb_t ai, acb_t aip, acb_t bi, acb_t bip, const acb_t z, slong prec)
 {
     arf_srcptr re, im;
     double x, y, t, zmag, z15, term_est, airy_est, abstol;

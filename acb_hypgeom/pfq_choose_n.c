@@ -1,33 +1,19 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2014 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "acb_hypgeom.h"
 
 double mag_get_log2_d_approx(const mag_t x);
 
-#define D_ABS(x) ((x) < 0.0 ? (-x) : (x))
+#define D_ABS(x) ((x) < 0.0 ? (-(x)) : (x))
 
 int
 acb_hypgeom_pfq_choose_n_double(slong * nn,
@@ -97,10 +83,11 @@ acb_hypgeom_pfq_choose_n_double(slong * nn,
 }
 
 slong
-acb_hypgeom_pfq_choose_n(acb_srcptr a, slong p,
-                         acb_srcptr b, slong q, const acb_t z, slong prec)
+acb_hypgeom_pfq_choose_n_max(acb_srcptr a, slong p,
+                         acb_srcptr b, slong q, const acb_t z,
+                         slong prec, slong n_max)
 {
-    slong n_skip, n_min, n_max, n_terminating, nint;
+    slong n_skip, n_min, n_terminating, nint;
     slong k, n;
     double log2_z;
     double * are;
@@ -125,7 +112,6 @@ acb_hypgeom_pfq_choose_n(acb_srcptr a, slong p,
 
     n_skip = 1;
     n_min = 1;
-    n_max = FLINT_MIN(WORD_MAX / 2, 50 + 10.0 * prec);
     n_terminating = WORD_MAX;
 
     for (k = 0; k < p; k++)
@@ -192,6 +178,15 @@ acb_hypgeom_pfq_choose_n(acb_srcptr a, slong p,
     mag_clear(zmag);
 
     return n;
+}
+
+slong
+acb_hypgeom_pfq_choose_n(acb_srcptr a, slong p,
+                                acb_srcptr b, slong q,
+                                const acb_t z, slong prec)
+{
+    return acb_hypgeom_pfq_choose_n_max(a, p, b, q, z, prec,
+        FLINT_MIN(WORD_MAX / 2, 50 + 10.0 * prec));
 }
 
 slong

@@ -1,6 +1,6 @@
 .. _acb-modular:
 
-**acb_modular.h** -- modular forms in the complex numbers
+**acb_modular.h** -- modular forms of complex variables
 ===============================================================================
 
 This module provides methods for numerical evaluation of modular
@@ -67,6 +67,10 @@ The modular group
 .. function:: void psl2z_print(const psl2z_t g)
 
     Prints *g* to standard output.
+
+.. function:: void psl2z_fprint(FILE * file, const psl2z_t g)
+
+    Prints *g* to the stream *file*.
 
 .. function:: int psl2z_equal(const psl2z_t f, const psl2z_t g)
 
@@ -181,11 +185,17 @@ we use the functions
     \theta_1(z,\tau) = -i \sum_{n=-\infty}^{\infty} (-1)^n \exp(\pi i [(n + 1/2)^2 \tau + (2n + 1) z])
                      = 2 q_{1/4} \sum_{n=0}^{\infty} (-1)^n q^{n(n+1)} \sin((2n+1) \pi z)
 
+.. math ::
+
     \theta_2(z,\tau) = \sum_{n=-\infty}^{\infty} \exp(\pi i [(n + 1/2)^2 \tau + (2n + 1) z])
                      = 2 q_{1/4} \sum_{n=0}^{\infty} q^{n(n+1)} \cos((2n+1) \pi z)
 
+.. math ::
+
     \theta_3(z,\tau) = \sum_{n=-\infty}^{\infty} \exp(\pi i [n^2 \tau + 2n z])
                      = 1 + 2 \sum_{n=1}^{\infty} q^{n^2} \cos(2n \pi z)
+
+.. math ::
 
     \theta_4(z,\tau) = \sum_{n=-\infty}^{\infty} (-1)^n \exp(\pi i [n^2 \tau + 2n z])
                      = 1 + 2 \sum_{n=1}^{\infty} (-1)^n q^{n^2} \cos(2n \pi z)
@@ -238,10 +248,16 @@ To avoid confusion, we only write `q^k` when `k` is an integer.
         \theta_{0,0}(z,\tau) = \theta_3(z,\tau), \quad
         \theta_{0,1}(z,\tau) = \theta_4(z,\tau)
 
+    .. math ::
+
         \theta_{1,0}(z,\tau) = \theta_2(z,\tau), \quad
         \theta_{1,1}(z,\tau) = i \theta_1(z,\tau)
 
+    .. math ::
+
         \theta_{m+2,n}(z,\tau) = (-1)^n \theta_{m,n}(z,\tau)
+
+    .. math ::
 
         \theta_{m,n+2}(z,\tau) = \theta_{m,n}(z,\tau).
 
@@ -249,13 +265,13 @@ To avoid confusion, we only write `q^k` when `k` is an integer.
 
     .. math ::
 
-        \theta_1(z,\tau) = \varepsilon_1 A B \theta_1(z', \tau')
+        \theta_1(z,\tau) &= \varepsilon_1 A B \theta_1(z', \tau')
 
-        \theta_2(z,\tau) = \varepsilon_2 A B \theta_{1-c,1+a}(z', \tau')
+        \theta_2(z,\tau) &= \varepsilon_2 A B \theta_{1-c,1+a}(z', \tau')
 
-        \theta_3(z,\tau) = \varepsilon_3 A B \theta_{1+d-c,1-b+a}(z', \tau')
+        \theta_3(z,\tau) &= \varepsilon_3 A B \theta_{1+d-c,1-b+a}(z', \tau')
 
-        \theta_4(z,\tau) = \varepsilon_4 A B \theta_{1+d,1-b}(z', \tau')
+        \theta_4(z,\tau) &= \varepsilon_4 A B \theta_{1+d,1-b}(z', \tau')
 
     where `\varepsilon_i` is an 8th root of unity.
     Specifically, if we denote the 24th root of unity
@@ -265,13 +281,13 @@ To avoid confusion, we only write `q^k` when `k` is an integer.
 
     .. math ::
 
-        \varepsilon_1(a,b,c,d) = \exp(\pi i [R(-d,b,c,-a) + 1] / 4)
+        \varepsilon_1(a,b,c,d) &= \exp(\pi i [R(-d,b,c,-a) + 1] / 4)
 
-        \varepsilon_2(a,b,c,d) = \exp(\pi i [-R(a,b,c,d) + (5+(2-c)a)] / 4)
+        \varepsilon_2(a,b,c,d) &= \exp(\pi i [-R(a,b,c,d) + (5+(2-c)a)] / 4)
 
-        \varepsilon_3(a,b,c,d) = \exp(\pi i [-R(a,b,c,d) + (4+(c-d-2)(b-a))] / 4)
+        \varepsilon_3(a,b,c,d) &= \exp(\pi i [-R(a,b,c,d) + (4+(c-d-2)(b-a))] / 4)
 
-        \varepsilon_4(a,b,c,d) = \exp(\pi i [-R(a,b,c,d) + (3-(2+d)b)] / 4)
+        \varepsilon_4(a,b,c,d) &= \exp(\pi i [-R(a,b,c,d) + (3-(2+d)b)] / 4)
 
     These formulas are easily derived from the formulas in [Rad1973]_
     (Rademacher has the transformed/untransformed variables exchanged,
@@ -386,8 +402,9 @@ To avoid confusion, we only write `q^k` when `k` is an integer.
     `\theta_2 = \sum_{k(k+1) < N} q^{k(k+1)}`,
     `\theta_3 = \sum_{k^2 < N} q^{k^2}`,
     `\theta_4 = \sum_{k^2 < N} (-1)^k q^{k^2}`.
-    The *basecase* version uses a minimal addition sequence.
+    The *basecase* version uses a short addition sequence.
     The *rs* version uses rectangular splitting.
+    The algorithms are described in [EHJ2016]_.
 
 .. function:: void acb_modular_theta_const_sum(acb_t theta2, acb_t theta3, acb_t theta4, const acb_t q, slong prec)
 
@@ -433,6 +450,10 @@ The Dedekind eta function
     `q`, but will return useless intervals if convergence is not rapid.
     For general evaluation of the eta function, the user should only call
     this function after applying a suitable modular transformation.
+
+    The series is evaluated using either a short addition sequence or
+    rectangular splitting, depending on the number of terms.
+    The algorithms are described in [EHJ2016]_.
 
 .. function:: int acb_modular_epsilon_arg(const psl2z_t g)
 

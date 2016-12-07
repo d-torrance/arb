@@ -1,27 +1,13 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2014 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "arf.h"
 
@@ -41,7 +27,7 @@ int main()
         arf_init(x);
         arf_init(y);
 
-        for (iter = 0; iter < 100000; iter++)
+        for (iter = 0; iter < 100000 * arb_test_multiplier(); iter++)
         {
             slong bits1, bits2;
             int ret1, ret2;
@@ -80,12 +66,13 @@ int main()
             fmpz_randtest(a, state, bits1);
             fmpz_get_mpz(b, a);
 
-            switch (n_randint(state, 4))
+            switch (n_randint(state, 5))
             {
                 case 0: rnd = ARF_RND_DOWN; break;
                 case 1: rnd = ARF_RND_UP; break;
                 case 2: rnd = ARF_RND_FLOOR; break;
-                default: rnd = ARF_RND_CEIL; break;
+                case 3: rnd = ARF_RND_CEIL; break;
+                default: rnd = ARF_RND_NEAR; break;
             }
 
             ret1 = arf_set_round_mpz(x, b, bits2, rnd);

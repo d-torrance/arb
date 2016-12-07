@@ -1,27 +1,13 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2015 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "acb_hypgeom.h"
 
@@ -66,16 +52,15 @@ bound(mag_t A, mag_t nu, mag_t N,
     mag_mul(M0, M0, nu);
     mag_mul_2exp_si(M0, M0, 1);
 
-    /* M1 = 2 nu |(a+b+1)y-c| + 2|a+b+1| */
+    /* M1 = nu |a+b+1| + 2|c| */
     acb_add(d, a, b, MAG_BITS);
     acb_add_ui(d, d, 1, MAG_BITS);
     acb_get_mag(t, d);
-    acb_mul(d, d, y, MAG_BITS);
-    acb_sub(d, d, c, MAG_BITS);
-    acb_get_mag(u, d);
-    mag_mul(u, u, nu);
+    mag_mul(t, t, nu);
+
+    acb_get_mag(u, c);
+    mag_mul_2exp_si(u, u, 1);
     mag_add(M1, t, u);
-    mag_mul_2exp_si(M1, M1, 1);
 
     /* N = max(sqrt(2 M0), 2 M1) / nu */
     mag_mul_2exp_si(M0, M0, 1);
@@ -96,15 +81,6 @@ bound(mag_t A, mag_t nu, mag_t N,
     mag_clear(M1);
     mag_clear(t);
     mag_clear(u);
-}
-
-static void
-mag_add_ui(mag_t y, const mag_t x, ulong k)
-{
-    mag_t t;
-    mag_init(t); /* no need to free */
-    mag_set_ui(t, k);
-    mag_add(y, x, t);
 }
 
 /* 

@@ -1,44 +1,17 @@
-/*=============================================================================
-
-    This file is part of ARB.
-
-    ARB is free software; you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation; either version 2 of the License, or
-    (at your option) any later version.
-
-    ARB is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with ARB; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
-
-=============================================================================*/
-/******************************************************************************
-
+/*
     Copyright (C) 2012 Fredrik Johansson
 
-******************************************************************************/
+    This file is part of Arb.
+
+    Arb is free software: you can redistribute it and/or modify it under
+    the terms of the GNU Lesser General Public License (LGPL) as published
+    by the Free Software Foundation; either version 2.1 of the License, or
+    (at your option) any later version.  See <http://www.gnu.org/licenses/>.
+*/
 
 #include "arb_poly.h"
 
-
-/* hack: avoid overflow since exp currently uses mpfr */
-void
-fmpq_poly_randtest_small(fmpq_poly_t A, flint_rand_t state, slong len, slong bits)
-{
-    fmpq_poly_randtest(A, state, len, bits);
-    if (A->length > 0)
-    {
-        bits = _fmpz_vec_max_bits(A->coeffs, A->length);
-        bits = FLINT_ABS(bits);
-        fmpz_mul_2exp(A->den, A->den, bits);
-        _fmpq_poly_normalise(A);
-    }
-}
+ARB_DLL extern slong arb_poly_newton_exp_cutoff;
 
 int main()
 {
@@ -51,15 +24,15 @@ int main()
     flint_randinit(state);
 
     /* compare with fmpq_poly */
-    for (iter = 0; iter < 10000; iter++)
+    for (iter = 0; iter < 10000 * arb_test_multiplier(); iter++)
     {
         slong m, n, qbits, rbits1, rbits2;
         fmpq_poly_t A, B;
         arb_poly_t a, b;
 
-        qbits = 2 + n_randint(state, 200);
-        rbits1 = 2 + n_randint(state, 200);
-        rbits2 = 2 + n_randint(state, 200);
+        qbits = 2 + n_randint(state, 100);
+        rbits1 = 2 + n_randint(state, 100);
+        rbits2 = 2 + n_randint(state, 100);
 
         m = 1 + n_randint(state, 20);
         n = 1 + n_randint(state, 20);
@@ -100,20 +73,20 @@ int main()
     }
 
     /* test aliasing */
-    for (iter = 0; iter < 10000; iter++)
+    for (iter = 0; iter < 10000 * arb_test_multiplier(); iter++)
     {
         slong m, n, qbits, rbits1, rbits2;
         fmpq_poly_t A;
         arb_poly_t a, b;
 
-        qbits = 2 + n_randint(state, 200);
-        rbits1 = 2 + n_randint(state, 200);
-        rbits2 = 2 + n_randint(state, 200);
+        qbits = 2 + n_randint(state, 100);
+        rbits1 = 2 + n_randint(state, 100);
+        rbits2 = 2 + n_randint(state, 100);
 
         if (n_randint(state, 100) == 0)
         {
-            m = 1 + n_randint(state, 600);
-            n = 1 + n_randint(state, 600);
+            m = 1 + n_randint(state, 300);
+            n = 1 + n_randint(state, 300);
         }
         else
         {
@@ -125,7 +98,7 @@ int main()
         arb_poly_init(a);
         arb_poly_init(b);
 
-        fmpq_poly_randtest_small(A, state, m, qbits);
+        fmpq_poly_randtest(A, state, m, qbits);
 
         arb_poly_randtest(a, state, 1 + n_randint(state, 300), rbits1, 5);
         arb_poly_set_fmpq_poly(a, A, rbits1);
@@ -152,21 +125,26 @@ int main()
     }
 
     /* test that log(exp(f)) contains f */
-    for (iter = 0; iter < 10000; iter++)
+    for (iter = 0; iter < 10000 * arb_test_multiplier(); iter++)
     {
         slong m, n, qbits, rbits1, rbits2, rbits3;
         fmpq_poly_t A;
         arb_poly_t a, b, c;
 
-        qbits = 2 + n_randint(state, 200);
-        rbits1 = 2 + n_randint(state, 200);
-        rbits2 = 2 + n_randint(state, 200);
-        rbits3 = 2 + n_randint(state, 200);
+        qbits = 2 + n_randint(state, 100);
+        rbits1 = 2 + n_randint(state, 100);
+        rbits2 = 2 + n_randint(state, 100);
+        rbits3 = 2 + n_randint(state, 100);
+
+        if (iter > 100)
+        {
+            arb_poly_newton_exp_cutoff = 5 + n_randint(state, 50);
+        }
 
         if (n_randint(state, 100) == 0)
         {
-            m = 1 + n_randint(state, 600);
-            n = 1 + n_randint(state, 600);
+            m = 1 + n_randint(state, 100);
+            n = 1 + n_randint(state, 100);
         }
         else
         {
@@ -182,7 +160,7 @@ int main()
         arb_poly_randtest(b, state, 1 + n_randint(state, 300), rbits1, 5);
 
         do {
-            fmpq_poly_randtest_small(A, state, m, qbits);
+            fmpq_poly_randtest(A, state, m, qbits);
             arb_poly_set_fmpq_poly(a, A, rbits1);
             arb_poly_exp_series(b, a, n, rbits3);
         } while (b->length == 0 || arb_contains_zero(b->coeffs));

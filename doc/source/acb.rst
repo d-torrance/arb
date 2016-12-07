@@ -71,28 +71,27 @@ Memory management
 
     Clears an array of *n* initialized *acb_struct*:s.
 
+.. function:: slong acb_allocated_bytes(const acb_t x)
+
+    Returns the total number of bytes heap-allocated internally by this object.
+    The count excludes the size of the structure itself. Add
+    ``sizeof(acb_struct)`` to get the size of the object as a whole.
+
+.. function:: slong _acb_vec_allocated_bytes(acb_srcptr vec, slong len)
+
+    Returns the total number of bytes allocated for this vector, i.e. the
+    space taken up by the vector itself plus the sum of the internal heap
+    allocation sizes for all its member elements.
+
+.. function:: double _acb_vec_estimate_allocated_bytes(slong len, slong prec)
+
+    Estimates the number of bytes that need to be allocated for a vector of
+    *len* elements with *prec* bits of precision, including the space for
+    internal limb data.
+    See comments for :func:`_arb_vec_estimate_allocated_bytes`.
+
 Basic manipulation
 -------------------------------------------------------------------------------
-
-.. function:: int acb_is_zero(const acb_t z)
-
-    Returns nonzero iff *z* is zero.
-
-.. function:: int acb_is_one(const acb_t z)
-
-    Returns nonzero iff *z* is exactly 1.
-
-.. function:: int acb_is_finite(const acb_t z)
-
-    Returns nonzero iff *z* certainly is finite.
-
-.. function:: int acb_is_exact(const acb_t z)
-
-    Returns nonzero iff *z* is exact.
-
-.. function:: int acb_is_int(const acb_t z)
-
-    Returns nonzero iff *z* is an exact integer.
 
 .. function:: void acb_zero(acb_t z)
 
@@ -148,16 +147,38 @@ Basic manipulation
 Input and output
 -------------------------------------------------------------------------------
 
+The *acb_print...* functions print to standard output, while
+*acb_fprint...* functions print to the stream *file*.
+
 .. function:: void acb_print(const acb_t x)
+
+.. function:: void acb_fprint(FILE * file, const acb_t x)
 
     Prints the internal representation of *x*.
 
-.. function:: void acb_printd(const acb_t z, slong digits)
+.. function:: void acb_printd(const acb_t x, slong digits)
+
+.. function:: void acb_fprintd(FILE * file, const acb_t x, slong digits)
 
     Prints *x* in decimal. The printed value of the radius is not adjusted
     to compensate for the fact that the binary-to-decimal conversion
     of both the midpoint and the radius introduces additional error.
 
+.. function:: void acb_printn(const acb_t x, slong digits, ulong flags)
+
+.. function:: void acb_fprintn(FILE * file, const acb_t x, slong digits, ulong flags)
+
+    Prints a nice decimal representation of *x*, using the format of
+    :func:`arb_get_str` (or the corresponding :func:`arb_printn`) for the 
+    real and imaginary parts.
+
+    By default, the output shows the midpoint of both the real and imaginary
+    parts with a guaranteed error of at most one unit in the last decimal
+    place. In addition, explicit error bounds are printed so that the displayed
+    decimal interval is guaranteed to enclose *x*.
+
+    Any flags understood by :func:`arb_get_str` can be passed via *flags*
+    to control the format of the real and imaginary parts.
 
 Random number generation
 -------------------------------------------------------------------------------
@@ -184,6 +205,26 @@ Random number generation
 Precision and comparisons
 -------------------------------------------------------------------------------
 
+.. function:: int acb_is_zero(const acb_t z)
+
+    Returns nonzero iff *z* is zero.
+
+.. function:: int acb_is_one(const acb_t z)
+
+    Returns nonzero iff *z* is exactly 1.
+
+.. function:: int acb_is_finite(const acb_t z)
+
+    Returns nonzero iff *z* certainly is finite.
+
+.. function:: int acb_is_exact(const acb_t z)
+
+    Returns nonzero iff *z* is exact.
+
+.. function:: int acb_is_int(const acb_t z)
+
+    Returns nonzero iff *z* is an exact integer.
+
 .. function:: int acb_equal(const acb_t x, const acb_t y)
 
     Returns nonzero iff *x* and *y* are identical as sets, i.e.
@@ -195,6 +236,10 @@ Precision and comparisons
     To test whether both operands *might* represent the same mathematical
     quantity, use :func:`acb_overlaps` or :func:`acb_contains`,
     depending on the circumstance.
+
+.. function:: int acb_equal_si(const acb_t x, slong y)
+
+    Returns nonzero iff *x* is equal to the integer *y*.
 
 .. function:: int acb_eq(const acb_t x, const acb_t y)
 
@@ -316,6 +361,19 @@ Complex parts
 
     Sets *r* to the absolute value of *z*.
 
+.. function:: void acb_sgn(acb_t r, const acb_t z, slong prec)
+
+    Sets *r* to the complex sign of *z*, defined as 0 if *z* is exactly zero
+    and the projection onto the unit circle `z / |z| = \exp(i \arg(z))` otherwise.
+
+.. function:: void acb_csgn(arb_t r, const acb_t z)
+
+    Sets *r* to the extension of the real sign function taking the
+    value 1 for *z* strictly in the right half plane, -1 for *z* strictly
+    in the left half plane, and the sign of the imaginary part when *z* is on
+    the imaginary axis. Equivalently, `\operatorname{csgn}(z) = z / \sqrt{z^2}`
+    except that the value is 0 when *z* is exactly zero.
+
 Arithmetic
 -------------------------------------------------------------------------------
 
@@ -381,6 +439,10 @@ Arithmetic
 .. function:: void acb_mul_2exp_fmpz(acb_t z, const acb_t x, const fmpz_t e)
 
     Sets *z* to *x* multiplied by `2^e`, without rounding.
+
+.. function:: void acb_sqr(acb_t z, const acb_t x, slong prec)
+
+    Sets *z* to *x* squared.
 
 .. function:: void acb_cube(acb_t z, const acb_t x, slong prec)
 
@@ -482,6 +544,10 @@ Powers and roots
     a small exact integer, as `z = (x^{1/2})^{2y}` if `y` is a small exact
     half-integer, and generally as `z = \exp(y \log x)`.
 
+.. function:: void acb_unit_root(acb_t res, ulong order, slong prec)
+
+    Sets *res* to `\exp(\frac{2i\pi}{\mathrm{order}})` to precision *prec*.
+
 Exponentials and logarithms
 -------------------------------------------------------------------------------
 
@@ -551,6 +617,10 @@ Trigonometric functions
 
     Sets `s = \cot(\pi z)`. Uses the same algorithm as :func:`acb_cot`,
     but evaluates the sine and cosine accurately via :func:`arb_sin_cos_pi`.
+
+.. function:: void acb_sinc(acb_t s, const acb_t z, slong prec)
+
+    Sets `s = \operatorname{sinc}(x) = \sin(z) / z`.
 
 Inverse trigonometric functions
 -------------------------------------------------------------------------------
@@ -759,6 +829,15 @@ Zeta function
     Note: for computing derivatives with respect to `s`,
     use :func:`acb_poly_zeta_series` or related methods.
 
+.. function:: void acb_bernoulli_poly_ui(acb_t res, ulong n, const acb_t x, slong prec)
+
+    Sets *res* to the value of the Bernoulli polynomial `B_n(x)`.
+
+    Warning: this function is only fast if either *n* or *x* is a small integer.
+
+    This function reads Bernoulli numbers from the global cache if they
+    are already cached, but does not automatically extend the cache by itself.
+
 Polylogarithms
 -------------------------------------------------------------------------------
 
@@ -770,6 +849,8 @@ Polylogarithms
 
 Arithmetic-geometric mean
 -------------------------------------------------------------------------------
+
+See :ref:`algorithms_agm` for implementation details.
 
 .. function:: void acb_agm1(acb_t m, const acb_t z, slong prec)
 
@@ -865,6 +946,12 @@ Vector functions
 .. function:: void _acb_vec_set_powers(acb_ptr xs, const acb_t x, slong len, slong prec)
 
     Sets *xs* to the powers `1, x, x^2, \ldots, x^{len-1}`.
+
+.. function:: void _acb_vec_unit_roots(acb_ptr z, slong order, slong prec)
+
+    Sets *z* to the powers `1,z,z^2,\dots z^{\mathrm{order}-1}` where `z=\exp(\frac{2i\pi}{\mathrm{order}})` to precision *prec*.
+
+    In order to avoid precision loss, this function does not simply compute powers of a primitive root.
 
 .. function:: void _acb_vec_add_error_arf_vec(acb_ptr res, arf_srcptr err, slong len)
 
