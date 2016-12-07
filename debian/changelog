@@ -2,6 +2,7 @@ flint-arb (2.9.0-1) UNRELEASED; urgency=medium
 
   * New upstream release.
   * Mark libflint-arb1 as Multi-Arch: same.
+  * Remove the fix flint includes patch (applied upstream).
 
  -- Julien Puydt <julien.puydt@laposte.net>  Wed, 07 Dec 2016 09:06:10 +0100
 
