@@ -1,3 +1,10 @@
+flint-arb (2.9.0-1) UNRELEASED; urgency=medium
+
+  * New upstream release.
+  * Mark libflint-arb1 as Multi-Arch: same.
+
+ -- Julien Puydt <julien.puydt@laposte.net>  Wed, 07 Dec 2016 09:06:10 +0100
+
 flint-arb (2.8.1-3) unstable; urgency=medium
 
   * Add a patch from Logan Rosen to fix FTBFS with PIE. (Closes: #837454)
