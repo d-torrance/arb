@@ -56,26 +56,8 @@ arb_init(arb_t x)
 
 void arb_clear(arb_t x);
 
-ARB_INLINE arb_ptr
-_arb_vec_init(slong n)
-{
-    slong i;
-    arb_ptr v = (arb_ptr) flint_malloc(sizeof(arb_struct) * n);
-
-    for (i = 0; i < n; i++)
-        arb_init(v + i);
-
-    return v;
-}
-
-ARB_INLINE void
-_arb_vec_clear(arb_ptr v, slong n)
-{
-    slong i;
-    for (i = 0; i < n; i++)
-        arb_clear(v + i);
-    flint_free(v);
-}
+arb_ptr _arb_vec_init(slong n);
+void _arb_vec_clear(arb_ptr v, slong n);
 
 ARB_INLINE arf_ptr arb_mid_ptr(arb_t z) { return arb_midref(z); }
 ARB_INLINE mag_ptr arb_rad_ptr(arb_t z) { return arb_radref(z); }
@@ -99,6 +81,7 @@ arb_equal_si(const arb_t x, slong y)
     return arf_equal_si(arb_midref(x), y) && mag_is_zero(arb_radref(x));
 }
 
+/* implementations are in arb/richcmp.c */
 int arb_eq(const arb_t x, const arb_t y);
 int arb_ne(const arb_t x, const arb_t y);
 int arb_lt(const arb_t x, const arb_t y);
@@ -106,12 +89,7 @@ int arb_le(const arb_t x, const arb_t y);
 int arb_gt(const arb_t x, const arb_t y);
 int arb_ge(const arb_t x, const arb_t y);
 
-ARB_INLINE void
-arb_zero(arb_t x)
-{
-    arf_zero(arb_midref(x));
-    mag_zero(arb_radref(x));
-}
+void arb_zero(arb_t x);
 
 ARB_INLINE int
 arb_is_zero(const arb_t x)
@@ -140,18 +118,9 @@ arb_zero_pm_inf(arb_t x)
     mag_inf(arb_radref(x));
 }
 
-ARB_INLINE void
-arb_indeterminate(arb_t x)
-{
-    arf_nan(arb_midref(x));
-    mag_inf(arb_radref(x));
-}
+void arb_indeterminate(arb_t x);
 
-ARB_INLINE int
-arb_is_finite(const arb_t x)
-{
-    return arf_is_finite(arb_midref(x)) && mag_is_finite(arb_radref(x));
-}
+int arb_is_finite(const arb_t x);
 
 void arb_set(arb_t x, const arb_t y);
 
@@ -193,33 +162,13 @@ arb_set_arf(arb_t x, const arf_t y)
     mag_zero(arb_radref(x));
 }
 
-ARB_INLINE void
-arb_set_si(arb_t x, slong y)
-{
-    arf_set_si(arb_midref(x), y);
-    mag_zero(arb_radref(x));
-}
+void arb_set_si(arb_t x, slong y);
 
-ARB_INLINE void
-arb_set_ui(arb_t x, ulong y)
-{
-    arf_set_ui(arb_midref(x), y);
-    mag_zero(arb_radref(x));
-}
+void arb_set_ui(arb_t x, ulong y);
 
-ARB_INLINE void
-arb_set_d(arb_t x, double y)
-{
-    arf_set_d(arb_midref(x), y);
-    mag_zero(arb_radref(x));
-}
+void arb_set_d(arb_t x, double y);
 
-ARB_INLINE void
-arb_set_fmpz(arb_t x, const fmpz_t y)
-{
-    arf_set_fmpz(arb_midref(x), y);
-    mag_zero(arb_radref(x));
-}
+void arb_set_fmpz(arb_t x, const fmpz_t y);
 
 ARB_INLINE void
 arb_set_fmpz_2exp(arb_t x, const fmpz_t y, const fmpz_t exp)
@@ -238,12 +187,7 @@ arb_is_one(const arb_t f)
     return arf_is_one(arb_midref(f)) && mag_is_zero(arb_radref(f));
 }
 
-ARB_INLINE void
-arb_one(arb_t f)
-{
-    arf_one(arb_midref(f));
-    mag_zero(arb_radref(f));
-}
+void arb_one(arb_t f);
 
 void arb_fprint(FILE * file, const arb_t x);
 
@@ -269,12 +213,7 @@ arb_printn(const arb_t x, slong digits, ulong flags)
     arb_fprintn(stdout, x, digits, flags);
 }
 
-ARB_INLINE void
-arb_mul_2exp_si(arb_t y, const arb_t x, slong e)
-{
-    arf_mul_2exp_si(arb_midref(y), arb_midref(x), e);
-    mag_mul_2exp_si(arb_radref(y), arb_radref(x), e);
-}
+void arb_mul_2exp_si(arb_t y, const arb_t x, slong e);
 
 ARB_INLINE void
 arb_mul_2exp_fmpz(arb_t y, const arb_t x, const fmpz_t e)
@@ -291,80 +230,23 @@ arb_is_int(const arb_t x)
 }
 
 ARB_INLINE int
-arb_contains_zero(const arb_t x)
+arb_is_int_2exp_si(const arb_t x, slong e)
 {
-    return arf_cmpabs_mag(arb_midref(x), arb_radref(x)) <= 0;
+    return mag_is_zero(arb_radref(x)) &&
+           arf_is_int_2exp_si(arb_midref(x), e);
 }
 
-ARB_INLINE int
-arb_is_nonzero(const arb_t x)
-{
-    return !arb_contains_zero(x);
-}
-
-ARB_INLINE int
-arb_is_positive(const arb_t x)
-{
-    return (arf_sgn(arb_midref(x)) > 0) &&
-        (arf_mag_cmpabs(arb_radref(x), arb_midref(x)) < 0) &&
-         !arf_is_nan(arb_midref(x));
-}
-
-ARB_INLINE int
-arb_is_nonnegative(const arb_t x)
-{
-    return (arf_sgn(arb_midref(x)) >= 0) &&
-        (arf_mag_cmpabs(arb_radref(x), arb_midref(x)) <= 0) &&
-         !arf_is_nan(arb_midref(x));
-}
-
-ARB_INLINE int
-arb_is_negative(const arb_t x)
-{
-    return (arf_sgn(arb_midref(x)) < 0) &&
-        (arf_mag_cmpabs(arb_radref(x), arb_midref(x)) < 0) &&
-         !arf_is_nan(arb_midref(x));
-}
-
-ARB_INLINE int
-arb_is_nonpositive(const arb_t x)
-{
-    return (arf_sgn(arb_midref(x)) <= 0) &&
-        (arf_mag_cmpabs(arb_radref(x), arb_midref(x)) <= 0) &&
-         !arf_is_nan(arb_midref(x));
-}
-
-ARB_INLINE int
-arb_contains_negative(const arb_t x)
-{
-    return (arf_sgn(arb_midref(x)) < 0) ||
-        (arf_mag_cmpabs(arb_radref(x), arb_midref(x)) > 0)
-        || arf_is_nan(arb_midref(x));
-}
-
-ARB_INLINE int
-arb_contains_nonpositive(const arb_t x)
-{
-    return (arf_sgn(arb_midref(x)) <= 0) ||
-        (arf_mag_cmpabs(arb_radref(x), arb_midref(x)) >= 0)
-        || arf_is_nan(arb_midref(x));
-}
-
-ARB_INLINE int
-arb_contains_positive(const arb_t x)
-{
-    return (arf_sgn(arb_midref(x)) > 0) ||
-        (arf_mag_cmpabs(arb_radref(x), arb_midref(x)) > 0)
-        || arf_is_nan(arb_midref(x));
-}
-
-ARB_INLINE int
-arb_contains_nonnegative(const arb_t x)
-{
-    return (arf_sgn(arb_midref(x)) >= 0) ||
-        (arf_mag_cmpabs(arb_radref(x), arb_midref(x)) >= 0)
-        || arf_is_nan(arb_midref(x));
-}
+/* implementations are in arb/richcmp.c */
+int arb_contains_zero(const arb_t x);
+int arb_is_nonzero(const arb_t x);
+int arb_is_positive(const arb_t x);
+int arb_is_nonnegative(const arb_t x);
+int arb_is_negative(const arb_t x);
+int arb_is_nonpositive(const arb_t x);
+int arb_contains_negative(const arb_t x);
+int arb_contains_nonpositive(const arb_t x);
+int arb_contains_positive(const arb_t x);
+int arb_contains_nonnegative(const arb_t x);
 
 void arb_get_mag_lower(mag_t z, const arb_t x);
 

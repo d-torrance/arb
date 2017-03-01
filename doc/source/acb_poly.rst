@@ -746,6 +746,12 @@ Elementary functions
     The underscore method supports aliasing of the input and output
     arrays. It requires that *flen* and *n* are greater than zero.
 
+.. function:: void _acb_poly_log1p_series(acb_ptr res, acb_srcptr f, slong flen, slong n, slong prec)
+
+.. function:: void acb_poly_log1p_series(acb_poly_t res, const acb_poly_t f, slong n, slong prec)
+
+    Computes the power series `\log(1+f)`, with better accuracy when the constant term of *f* is small.
+
 .. function:: void _acb_poly_atan_series(acb_ptr res, acb_srcptr f, slong flen, slong n, slong prec)
 
 .. function:: void acb_poly_atan_series(acb_poly_t res, const acb_poly_t f, slong n, slong prec)
@@ -783,6 +789,14 @@ Elementary functions
 
     The underscore methods support aliasing and allow the input to be
     shorter than the output, but require the lengths to be nonzero.
+
+.. function:: void _acb_poly_exp_pi_i_series(acb_ptr f, acb_srcptr h, slong hlen, slong n, slong prec)
+
+.. function:: void acb_poly_exp_pi_i_series(acb_poly_t f, const acb_poly_t h, slong n, slong prec)
+
+    Sets *f* to the power series `\exp(\pi i h)` truncated to length *n*.
+    The underscore method supports aliasing and allows the input to be
+    shorter than the output, but requires the lengths to be nonzero.
 
 .. function:: void _acb_poly_sin_cos_series_basecase(acb_ptr s, acb_ptr c, acb_srcptr h, slong hlen, slong n, slong prec, int times_pi)
 
@@ -1078,20 +1092,16 @@ Other special functions
     Sets *res* to the arithmetic-geometric mean of 1 and the power series *z*,
     truncated to length *n*.
 
+See the :ref:`acb_elliptic.h <acb-elliptic>` module for power series of elliptic functions.
+The following wrappers are available for backwards compatibility.
+
 .. function:: void _acb_poly_elliptic_k_series(acb_ptr res, acb_srcptr z, slong zlen, slong len, slong prec)
 
 .. function:: void acb_poly_elliptic_k_series(acb_poly_t res, const acb_poly_t z, slong n, slong prec)
 
-    Sets *res* to the complete elliptic integral of the first kind of the
-    power series *z*, truncated to length *n*.
-
 .. function:: void _acb_poly_elliptic_p_series(acb_ptr res, acb_srcptr z, slong zlen, const acb_t tau, slong len, slong prec)
 
 .. function:: void acb_poly_elliptic_p_series(acb_poly_t res, const acb_poly_t z, const acb_t tau, slong n, slong prec)
-
-    Sets *res* to the Weierstrass elliptic function of the power series *z*,
-    with periods 1 and *tau*, truncated to length *n*.
-
 
 Root-finding
 -------------------------------------------------------------------------------
