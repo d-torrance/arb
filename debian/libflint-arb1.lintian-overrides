@@ -1,2 +1,0 @@
-# The hardening flags are given: false positive
-libflint-arb1: hardening-no-fortify-functions usr/lib/libflint-arb.so.*
