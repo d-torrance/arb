@@ -5,6 +5,7 @@ flint-arb (2.10.0-1) UNRELEASED; urgency=medium
   * Remove the fix flint includes patch (applied upstream).
   * Follow soname bump from 1 to 2.
   * Make the compilation of tests verbose (avoids build logs warnings).
+  * Enable all hardening options.
 
  -- Julien Puydt <julien.puydt@laposte.net>  Wed, 01 Mar 2017 22:13:14 +0100
 
