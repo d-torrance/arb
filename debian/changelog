@@ -7,6 +7,7 @@ flint-arb (2.10.0-1) UNRELEASED; urgency=medium
   * Make the compilation of tests verbose (avoids build logs warnings).
   * Enable all hardening options.
   * Remove unused lintian override.
+  * Install the lib into a multi-arch /usr/lib/ subdirectory using dh-exec.
 
  -- Julien Puydt <julien.puydt@laposte.net>  Wed, 01 Mar 2017 22:13:14 +0100
 
