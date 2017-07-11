@@ -260,6 +260,10 @@ Precision and comparisons
 
     Returns nonzero iff *x* and *y* have some point in common.
 
+.. function:: void acb_union(acb_t z, const acb_t x, const acb_t y, slong prec)
+
+    Sets *z* to a complex interval containing both *x* and *y*.
+
 .. function:: void acb_get_abs_ubound_arf(arf_t u, const acb_t z, slong prec)
 
     Sets *u* to an upper bound for the absolute value of *z*, computed
@@ -568,6 +572,10 @@ Exponentials and logarithms
 
     Sets `v = \exp(z)` and `w = \exp(-z)`.
 
+.. function:: void acb_expm1(acb_t res, const acb_t z, slong prec)
+
+    Computes `\exp(z)-1`, using an accurate method when `z \approx 0`.
+
 .. function:: void acb_log(acb_t y, const acb_t z, slong prec)
 
     Sets *y* to the principal branch of the natural logarithm of *z*,
@@ -626,6 +634,10 @@ Trigonometric functions
 
     Sets `s = \operatorname{sinc}(x) = \sin(z) / z`.
 
+.. function:: void acb_sinc_pi(acb_t s, const acb_t z, slong prec)
+
+    Sets `s = \operatorname{sinc}(\pi x) = \sin(\pi z) / (\pi z)`.
+
 Inverse trigonometric functions
 -------------------------------------------------------------------------------
 
@@ -671,6 +683,65 @@ Inverse hyperbolic functions
 .. function:: void acb_atanh(acb_t res, const acb_t z, slong prec)
 
     Sets *res* to `\operatorname{atanh}(z) = -i \operatorname{atan}(iz)`.
+
+Lambert W function
+-------------------------------------------------------------------------------
+
+.. function:: void acb_lambertw_asymp(acb_t res, const acb_t z, const fmpz_t k, slong L, slong M, slong prec)
+
+    Sets *res* to the Lambert W function `W_k(z)` computed using *L* and *M*
+    terms in the bivariate series giving the asymptotic expansion at
+    zero or infinity. This algorithm is valid
+    everywhere, but the error bound is only finite when `|\log(z)|` is
+    sufficiently large.
+
+.. function:: int acb_lambertw_check_branch(const acb_t w, const fmpz_t k, slong prec)
+
+    Tests if *w* definitely lies in the image of the branch `W_k(z)`.
+    This function is used internally to verify that a computed approximation
+    of the Lambert W function lies on the intended branch. Note that this will
+    necessarily evaluate to false for points exactly on (or overlapping) the
+    branch cuts, where a different algorithm has to be used.
+
+.. function:: void acb_lambertw_bound_deriv(mag_t res, const acb_t z, const acb_t ez1, const fmpz_t k)
+
+    Sets *res* to an upper bound for `|W_k'(z)|`. The input *ez1* should
+    contain the precomputed value of `ez+1`.
+
+    Along the real line, the directional derivative of `W_k(z)` is understood
+    to be taken. As a result, the user must handle the branch cut
+    discontinuity separately when using this function to bound perturbations
+    in the value of `W_k(z)`.
+
+.. function:: void acb_lambertw(acb_t res, const acb_t z, const fmpz_t k, int flags, slong prec)
+
+    Sets *res* to the Lambert W function `W_k(z)` where the index *k* selects
+    the branch (with `k = 0` giving the principal branch).
+    The placement of branch cuts follows [CGHJK1996]_.
+
+    If *flags* is nonzero, nonstandard branch cuts are used.
+
+    If *flags* is set to *ACB_LAMBERTW_LEFT*, computes `W_{\mathrm{left}|k}(z)`
+    which corresponds to `W_k(z)` in the upper
+    half plane and `W_{k+1}(z)` in the lower half plane, connected continuously
+    to the left of the branch points.
+    In other words, the branch cut on `(-\infty,0)` is rotated counterclockwise
+    to `(0,+\infty)`.
+    (For `k = -1` and `k = 0`, there is also a branch cut on `(-1/e,0)`,
+    continuous from below instead of from above to maintain counterclockwise
+    continuity.)
+
+    If *flags* is set to *ACB_LAMBERTW_MIDDLE*, computes
+    `W_{\mathrm{middle}}(z)` which corresponds to
+    `W_{-1}(z)` in the upper half plane and `W_{1}(z)` in the lower half
+    plane, connected continuously through `(-1/e,0)` with branch cuts
+    on `(-\infty,-1/e)` and `(0,+\infty)`. `W_{\mathrm{middle}}(z)` extends the
+    real analytic function `W_{-1}(x)` defined on `(-1/e,0)` to a complex
+    analytic function, whereas the standard branch `W_{-1}(z)` has a branch
+    cut along the real segment.
+
+    The algorithm used to compute the Lambert W function is described
+    in [Joh2017b]_.
 
 Rising factorials
 -------------------------------------------------------------------------------
@@ -827,11 +898,15 @@ Zeta function
     Note: for computing derivatives with respect to `s`,
     use :func:`acb_poly_zeta_series` or related methods.
 
+    This is a wrapper of :func:`acb_dirichlet_zeta`.
+
 .. function:: void acb_hurwitz_zeta(acb_t z, const acb_t s, const acb_t a, slong prec)
 
     Sets *z* to the value of the Hurwitz zeta function `\zeta(s, a)`.
     Note: for computing derivatives with respect to `s`,
     use :func:`acb_poly_zeta_series` or related methods.
+
+    This is a wrapper of :func:`acb_dirichlet_hurwitz`.
 
 .. function:: void acb_bernoulli_poly_ui(acb_t res, ulong n, const acb_t x, slong prec)
 
