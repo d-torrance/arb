@@ -30,7 +30,8 @@ dlog_once(ulong b, ulong a, const nmod_t mod, ulong n)
 
         flint_printf("FAIL[dlog once]: log(%wu,%wu) mod %wu not found (size %wu)\n",
                 b, a, mod.n, n);
-        abort();
+        flint_abort();
+        return 0; /* dummy return because flint_abort() is not declared noreturn */
     }
     else
     {
