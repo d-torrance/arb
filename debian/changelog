@@ -9,6 +9,7 @@ flint-arb (2.11.1-1) UNRELEASED; urgency=medium
   * Remove unused lintian override.
   * Install the lib into a multi-arch /usr/lib/ subdirectory using dh-exec.
   * Push standards-version to 4.0.0.
+  * Bump d/watch to version 4.
 
  -- Julien Puydt <julien.puydt@laposte.net>  Tue, 11 Jul 2017 09:14:26 +0200
 
