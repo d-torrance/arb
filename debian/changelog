@@ -1,9 +1,9 @@
-flint-arb (2.11.1-2) UNRELEASED; urgency=medium
+flint-arb (2.11.1-2) unstable; urgency=medium
 
   * Team upload.
   * Bump flint Build-Depends version to pull in bugfixes there.
 
- -- Ximin Luo <infinity0@debian.org>  Thu, 09 Nov 2017 11:32:59 +0100
+ -- Ximin Luo <infinity0@debian.org>  Thu, 09 Nov 2017 11:39:45 +0100
 
 flint-arb (2.11.1-1) unstable; urgency=medium
 
