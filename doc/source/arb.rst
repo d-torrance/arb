@@ -971,6 +971,14 @@ Trigonometric functions
 
     Sets `y = \cot(\pi x)`.
 
+.. function:: void arb_sec(arb_t res, const arb_t x, slong prec)
+
+    Computes `\sec(x) = 1 / \cos(x)`.
+
+.. function:: void arb_csc(arb_t res, const arb_t x, slong prec)
+
+    Computes `\csc(x) = 1 / \sin(x)`.
+
 .. function:: void arb_sinc(arb_t z, const arb_t x, slong prec)
 
     Sets `z = \operatorname{sinc}(x) = \sin(x) / x`.
@@ -1042,6 +1050,14 @@ Hyperbolic functions
 
     Sets `y = \coth(x) = \cosh(x) / \sinh(x)`, evaluated using
     the same strategy as :func:`arb_tanh`.
+
+.. function:: void arb_sech(arb_t res, const arb_t x, slong prec)
+
+    Computes `\operatorname{sech}(x) = 1 / \cosh(x)`.
+
+.. function:: void arb_csch(arb_t res, const arb_t x, slong prec)
+
+    Computes `\operatorname{csch}(x) = 1 / \sinh(x)`.
 
 Inverse hyperbolic functions
 -------------------------------------------------------------------------------
@@ -1541,6 +1557,11 @@ Internals for computing elementary functions
     resulting in slightly higher memory usage but better speed. For best
     efficiency, *N* should have many trailing zero bits.
 
+.. function:: void arb_exp_arf_rs_generic(arb_t res, const arf_t x, slong prec, int minus_one)
+
+    Computes the exponential function using a generic version of the rectangular
+    splitting strategy, intended for intermediate precision.
+
 .. function:: void _arb_atan_sum_bs_simple(fmpz_t T, fmpz_t Q, mp_bitcnt_t * Qexp, const fmpz_t x, mp_bitcnt_t r, slong N)
 
 .. function:: void _arb_atan_sum_bs_powtab(fmpz_t T, fmpz_t Q, mp_bitcnt_t * Qexp, const fmpz_t x, mp_bitcnt_t r, slong N)
@@ -1578,6 +1599,28 @@ Internals for computing elementary functions
 
     is applied repeatedly instead of integrating a differential
     equation for the arctangent, as this appears to be more efficient.
+
+.. function:: void arb_sin_cos_arf_generic(arb_t s, arb_t c, const arf_t x, slong prec)
+
+    Computes the sine and cosine of *x* using a generic strategy.
+    This function gets called internally by the main sin and cos functions
+    when the precision for argument reduction or series evaluation
+    based on lookup tables is exhausted.
+
+    This function first performs a cheap test to see if
+    `|x| < \pi / 2 - \varepsilon`. If the test fails, it uses
+    `\pi` to reduce the argument to the first octant,
+    and then evaluates the sin and cos functions recursively (this call cannot
+    result in infinite recursion).
+
+    If no argument reduction is needed, this function uses a generic version
+    of the rectangular splitting algorithm if the precision is not too high,
+    and otherwise invokes the asymptotically fast bit-burst algorithm.
+
+.. function:: void arb_sin_cos_arf_bb(arb_t s, arb_t c, const arf_t x, slong prec)
+
+    Computes the sine and cosine of *x* using the bit-burst algorithm.
+    It is required that `|x| < \pi / 2` (this is not checked).
 
 Vector functions
 -------------------------------------------------------------------------------

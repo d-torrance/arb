@@ -163,6 +163,14 @@ Conversions
 
     Sets *z* to an upper bound for `|x| \times 2^y`.
 
+.. function:: void mag_set_d_lower(mag_t y, double x)
+
+    Sets *y* to a lower bound for `|x|`.
+
+.. function:: void mag_set_d_2exp_fmpz_lower(mag_t z, double x, const fmpz_t y)
+
+    Sets *z* to a lower bound for `|x| \times 2^y`.
+
 .. function:: void mag_get_fmpr(fmpr_t y, const mag_t x)
 
     Sets *y* exactly to *x*.
@@ -311,6 +319,10 @@ Powers and logarithms
 
     Sets *z* to an upper bound for `1/\sqrt{x}`.
 
+.. function:: void mag_sqrt_lower(mag_t z, const mag_t x)
+
+    Sets *z* to a lower bound for `\sqrt{x}`.
+
 .. function:: void mag_hypot(mag_t z, const mag_t x, const mag_t y)
 
     Sets *z* to an upper bound for `\sqrt{x^2 + y^2}`.
@@ -371,6 +383,10 @@ Special functions
 .. function:: void mag_rfac_ui(mag_t z, ulong n)
 
     Sets *z* to an upper bound for `1/n!`.
+
+.. function:: void mag_bin_uiui(mag_t res, ulong n, ulong k)
+
+    Sets *res* to an upper bound for the binomial coefficient `{n \choose k}`.
 
 .. function:: void mag_bernoulli_div_fac_ui(mag_t z, ulong n)
 

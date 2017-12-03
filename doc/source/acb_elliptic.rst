@@ -53,7 +53,7 @@ Complete elliptic integrals
 
      .. math ::
 
-        E(m) = \int_0^{\pi2} \sqrt{1-m \sin^2 t} \, dt =
+        E(m) = \int_0^{\pi/2} \sqrt{1-m \sin^2 t} \, dt =
                     \int_0^1
                     \frac{\sqrt{1-mt^2}}{\sqrt{1-t^2}} \, dt
 
@@ -190,8 +190,7 @@ in [Car1995]_ and chapter 19 in [NIST2012]_.
     still defined by analytic continuation.
 
     In general, one or more duplication steps are applied until
-    `x,y,z` are close enough to use a multivariate Taylor polynomial
-    of total degree 7.
+    `x,y,z` are close enough to use a multivariate Taylor series.
 
     The special case `R_C(x, y) = R_F(x, y, y) = \frac{1}{2} \int_0^{\infty} (t+x)^{-1/2} (t+y)^{-1} dt`
     may be computed by
@@ -228,8 +227,7 @@ in [Car1995]_ and chapter 19 in [NIST2012]_.
     where the square root is taken continuously as in `R_F`.
 
     In general, one or more duplication steps are applied until
-    `x,y,z,p` are close enough to use a multivariate Taylor polynomial
-    of total degree 7.
+    `x,y,z,p` are close enough to use a multivariate Taylor series.
 
     The duplication algorithm is not correct for all possible
     combinations of complex variables, since the square roots taken
@@ -285,7 +283,7 @@ The main reference is chapter 23 in [NIST2012]_.
 
         \wp(z, \tau) = \pi^2 \theta_2^2(0,\tau) \theta_3^2(0,\tau)
             \frac{\theta_4^2(z,\tau)}{\theta_1^2(z,\tau)} -
-            \frac{\pi^2}{3} \left[ \theta_3^4(0,\tau) + \theta_3^4(0,\tau)\right].
+            \frac{\pi^2}{3} \left[ \theta_2^4(0,\tau) + \theta_3^4(0,\tau)\right].
 
 .. function:: void acb_elliptic_p_jet(acb_ptr res, const acb_t z, const acb_t tau, slong len, slong prec)
 
