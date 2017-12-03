@@ -110,6 +110,7 @@ arb_mat_mul_threaded(arb_mat_t C, const arb_mat_t A, const arb_mat_t B, slong pr
 
         args[i].br = br;
         args[i].prec = prec;
+
         pthread_create(&threads[i], NULL, _arb_mat_mul_thread, &args[i]);
     }
 
