@@ -1,3 +1,9 @@
+flint-arb (2.12.0-1) UNRELEASED; urgency=medium
+
+  * New upstream release.
+
+ -- Julien Puydt <julien.puydt@laposte.net>  Sun, 03 Dec 2017 02:53:36 +0100
+
 flint-arb (2.11.1-2) unstable; urgency=medium
 
   * Team upload.
