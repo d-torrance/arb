@@ -4,7 +4,7 @@ Upstream-Contact: Fredrik Johansson
 Source: https://github.com/fredrik-johansson/arb
 
 Files: *
-Copyright: 2011-2015 Fredrik Johansson
+Copyright: 2011-2018 Fredrik Johansson
 License: GPL-2+
 
 Files: acb_mat/transpose.c acb_mat/ne.c acb_mat/set_arb_mat.c acb_mat/eq.c acb_mat/set_round_arb_mat.c acb_mat/set_round_fmpz_mat.c acb_mat/transpose.c arb_mat/ne.c acb_mat/eq.c arb_mat/set_round_fmpz_mat.c arb_mat/transpose.c arb_mat/eq.c
@@ -39,7 +39,7 @@ License: public-domain
   This file is public domain. Author: Fredrik Johansson
 
 Files: debian/*
-Copyright: 2015 Julien Puydt
+Copyright: 2015-2018 Julien Puydt
 License: GPL-2+
 
 License: GPL-2+
