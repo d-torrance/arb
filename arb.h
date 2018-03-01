@@ -297,11 +297,11 @@ arb_get_abs_lbound_arf(arf_t u, const arb_t x, slong prec)
 
     if (arf_sgn(arb_midref(x)) > 0)
     {
-        arf_sub(u, arb_midref(x), t, prec, ARF_RND_UP);
+        arf_sub(u, arb_midref(x), t, prec, ARF_RND_DOWN);
     }
     else
     {
-        arf_add(u, arb_midref(x), t, prec, ARF_RND_UP);
+        arf_add(u, arb_midref(x), t, prec, ARF_RND_DOWN);
         arf_neg(u, u);
     }
 
@@ -397,6 +397,9 @@ void arb_set_interval_mpfr(arb_t x, const mpfr_t a, const mpfr_t b, slong prec);
 void arb_get_interval_arf(arf_t a, arf_t b, const arb_t x, slong prec);
 void arb_get_interval_mpfr(mpfr_t a, mpfr_t b, const arb_t x);
 
+void arb_set_interval_mag(arb_t res, const mag_t a, const mag_t b, slong prec);
+void arb_set_interval_neg_pos_mag(arb_t res, const mag_t a, const mag_t b, slong prec);
+
 void arb_union(arb_t z, const arb_t x, const arb_t y, slong prec);
 int arb_intersection(arb_t z, const arb_t x, const arb_t y, slong prec);
 void arb_get_rand_fmpq(fmpq_t q, flint_rand_t state, const arb_t x, slong bits);
@@ -487,6 +490,7 @@ void arb_log_ui(arb_t z, ulong x, slong prec);
 void arb_log_fmpz(arb_t z, const fmpz_t x, slong prec);
 void arb_log1p(arb_t r, const arb_t z, slong prec);
 void arb_log_base_ui(arb_t res, const arb_t x, ulong b, slong prec);
+void arb_log_hypot(arb_t res, const arb_t x, const arb_t y, slong prec);
 void arb_exp(arb_t z, const arb_t x, slong prec);
 void arb_expm1(arb_t z, const arb_t x, slong prec);
 void arb_exp_invexp(arb_t z, arb_t w, const arb_t x, slong prec);
@@ -595,6 +599,7 @@ void arb_power_sum_vec(arb_ptr res, const arb_t a, const arb_t b, slong len, slo
 void arb_bell_sum_taylor(arb_t res, const fmpz_t n, const fmpz_t a, const fmpz_t b, const fmpz_t mmag, slong prec);
 void arb_bell_sum_bsplit(arb_t res, const fmpz_t n, const fmpz_t a, const fmpz_t b, const fmpz_t mmag, slong prec);
 void arb_bell_fmpz(arb_t res, const fmpz_t n, slong prec);
+void arb_bell_ui(arb_t res, ulong n, slong prec);
 
 void arb_euler_number_fmpz(arb_t res, const fmpz_t n, slong prec);
 void arb_euler_number_ui(arb_t res, ulong n, slong prec);

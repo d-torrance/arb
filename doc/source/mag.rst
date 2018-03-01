@@ -177,7 +177,27 @@ Conversions
 
 .. function:: void mag_get_fmpq(fmpq_t y, const mag_t x)
 
-    Sets *y* exactly to *x*. Assumes that no overflow occurs.
+    Sets *y* exactly to *x*. This user must check in advance that *x* is
+    of reasonable magnitude before calling this function. If *x* is infinite or
+    has a bignum exponent, an abort will be raised. If the exponent otherwise
+    is too large or too small, the available memory could be exhausted
+    resulting in undefined behavior.
+
+.. function:: void mag_get_fmpz(fmpz_t y, const mag_t x)
+
+    Sets *y* to the ceiling of *x*. This user must check in advance that *x* is
+    of reasonable magnitude before calling this function. If *x* is infinite or
+    has a bignum exponent, an abort will be raised. If the exponent otherwise
+    is too large or too small, the available memory could be exhausted
+    resulting in undefined behavior.
+
+.. function:: void mag_get_fmpz_lower(fmpz_t y, const mag_t x)
+
+    Sets *y* to the floor of *x*. This user must check in advance that *x* is
+    of reasonable magnitude before calling this function. If *x* is infinite or
+    has a bignum exponent, an abort will be raised. If the exponent otherwise
+    is too large or too small, the available memory could be exhausted
+    resulting in undefined behavior.
 
 .. function:: double mag_get_d(const mag_t x)
 
@@ -241,6 +261,18 @@ Arithmetic
 .. function:: void mag_div_fmpz(mag_t z, const mag_t x, const fmpz_t y)
 
     Sets *z* to an upper bound for `x / y`.
+
+.. function:: void mag_div_lower(mag_t z, const mag_t x, const mag_t y)
+
+    Sets *z* to a lower bound for `x / y`.
+
+.. function:: void mag_inv(mag_t z, const mag_t x)
+
+    Sets *z* to an upper bound for `1 / x`.
+
+.. function:: void mag_inv_lower(mag_t z, const mag_t x)
+
+    Sets *z* to a lower bound for `1 / x`.
 
 .. function:: void mag_mul_lower(mag_t z, const mag_t x, const mag_t y)
 
@@ -309,19 +341,25 @@ Powers and logarithms
 
 .. function:: void mag_pow_ui_lower(mag_t z, const mag_t x, ulong e)
 
-    Sets *z* to a lower bound for `x^e`.
+.. function:: void mag_pow_fmpz_lower(mag_t z, const mag_t x, const fmpz_t e)
+
+    Sets *z* to a lower bound for `x^e`. Requires `e \ge 0`.
 
 .. function:: void mag_sqrt(mag_t z, const mag_t x)
 
     Sets *z* to an upper bound for `\sqrt{x}`.
 
+.. function:: void mag_sqrt_lower(mag_t z, const mag_t x)
+
+    Sets *z* to a lower bound for `\sqrt{x}`.
+
 .. function:: void mag_rsqrt(mag_t z, const mag_t x)
 
     Sets *z* to an upper bound for `1/\sqrt{x}`.
 
-.. function:: void mag_sqrt_lower(mag_t z, const mag_t x)
+.. function:: void mag_rsqrt_lower(mag_t z, const mag_t x)
 
-    Sets *z* to a lower bound for `\sqrt{x}`.
+    Sets *z* to an lower bound for `1/\sqrt{x}`.
 
 .. function:: void mag_hypot(mag_t z, const mag_t x, const mag_t y)
 
@@ -342,15 +380,39 @@ Powers and logarithms
 
     Sets *z* to an upper bound for `\log(n)`.
 
+.. function:: void mag_log(mag_t z, const mag_t x)
+
+    Sets *z* to an upper bound for `\log(\max(1,x))`.
+
+.. function:: void mag_log_lower(mag_t z, const mag_t x)
+
+    Sets *z* to a lower bound for `\log(\max(1,x))`.
+
+.. function:: void mag_neg_log(mag_t z, const mag_t x)
+
+    Sets *z* to an upper bound for `-\log(\min(1,x))`, i.e. an upper
+    bound for `|\log(x)|` for `x \le 1`.
+
+.. function:: void mag_neg_log_lower(mag_t z, const mag_t x)
+
+    Sets *z* to a lower bound for `-\log(\min(1,x))`, i.e. a lower
+    bound for `|\log(x)|` for `x \le 1`.
+
 .. function:: void mag_exp(mag_t z, const mag_t x)
 
     Sets *z* to an upper bound for `\exp(x)`.
 
+.. function:: void mag_exp_lower(mag_t z, const mag_t x)
+
+    Sets *z* to a lower bound for `\exp(x)`.
+
 .. function:: void mag_expinv(mag_t z, const mag_t x)
 
-    Sets *z* to an upper bound for `\exp(-x)`. As currently implemented,
-    the bound is computed crudely by rounding *x* down to an integer
-    before approximating the exponential.
+    Sets *z* to an upper bound for `\exp(-x)`.
+
+.. function:: void mag_expinv_lower(mag_t z, const mag_t x)
+
+    Sets *z* to a lower bound for `\exp(-x)`.
 
 .. function:: void mag_expm1(mag_t z, const mag_t x)
 
@@ -372,9 +434,17 @@ Powers and logarithms
 Special functions
 -------------------------------------------------------------------------------
 
-.. function:: void mag_const_pi(mag_t z)
+.. function:: void mag_const_pi(mag_t res)
 
-    Sets *z* to an upper bound for `\pi`.
+.. function:: void mag_const_pi_lower(mag_t res)
+
+    Sets *res* to an upper (respectively lower) bound for `\pi`.
+
+.. function:: void mag_atan(mag_t res, const mag_t x)
+
+.. function:: void mag_atan_lower(mag_t res, const mag_t x)
+
+    Sets *res* to an upper (respectively lower) bound for `\operatorname{atan}(x)`.
 
 .. function:: void mag_fac_ui(mag_t z, ulong n)
 
