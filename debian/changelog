@@ -1,6 +1,8 @@
 flint-arb (2.13.0-1) UNRELEASED; urgency=medium
 
   * New upstream release.
+  * Refresh packaging:
+    - Bump std-ver to 4.1.4.
 
  -- Julien Puydt <julien.puydt@laposte.net>  Fri, 09 Mar 2018 21:54:24 +0100
 
