@@ -2,7 +2,7 @@ Source: flint-arb
 Section: math
 Priority: optional
 Maintainer: Debian Science Maintainers <debian-science-maintainers@lists.alioth.debian.org>
-Uploaders: Julien Puydt <julien.puydt@laposte.net>
+Uploaders: Julien Puydt <jpuydt@debian.org>
 Homepage: https://github.com/fredrik-johansson/arb
 Build-Depends: debhelper (>= 11), dh-exec, libflint-dev (>= 2.5.2-17), libgmp-dev, libmpfr-dev
 Standards-Version: 4.1.4
