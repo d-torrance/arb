@@ -1,11 +1,22 @@
-flint-arb (2.13.0-1) UNRELEASED; urgency=medium
+flint-arb (2.13.0-1) unstable; urgency=medium
 
+  * Team upload to unstable.
+  * Remove fix-l_vec_hurwitz-test.patch.
+
+  [ Julien Puydt ]
   * New upstream release.
   * Refresh packaging:
     - Bump std-ver to 4.1.4.
     - Use my debian.org mail address. 
 
- -- Julien Puydt <julien.puydt@laposte.net>  Fri, 09 Mar 2018 21:54:24 +0100
+ -- Tobias Hansen <thansen@debian.org>  Tue, 26 Jun 2018 11:04:28 +0200
+
+flint-arb (2.12.0-2) experimental; urgency=medium
+
+  * Team upload.
+  * Add patch from arb 2.13 to fix test l_vec_hurwitz. (Closes: #896578)
+
+ -- Tobias Hansen <thansen@debian.org>  Tue, 26 Jun 2018 00:46:08 +0200
 
 flint-arb (2.12.0-1) experimental; urgency=medium
 
