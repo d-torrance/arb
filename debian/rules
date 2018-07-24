@@ -1,5 +1,7 @@
 #!/usr/bin/make -f
 
+include /usr/share/dpkg/architecture.mk
+
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
 MAKE_OVERRIDE = AT= QUIET_CXX= QUIET_CC= QUIET_AR= ABI_FLAG='$(LDFLAGS) $(CPPFLAGS) $(CFLAGS)'
@@ -14,6 +16,7 @@ override_dh_auto_configure:
 	./configure --prefix=/usr --disable-static --with-flint=/usr CFLAGS='$(CPPFLAGS) $(CFLAGS)'
 	sed -i Makefile -e "s/libarb/libflint-arb/g"
 	sed -i Makefile -e "s/-larb/-lflint-arb/g"
+	sed -i Makefile -e "s|LIBDIR=lib|LIBDIR=lib/$(DEB_HOST_MULTIARCH)|g"
 
 override_dh_auto_build:
 	dh_auto_build -- $(MAKE_OVERRIDE)
