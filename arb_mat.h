@@ -64,6 +64,16 @@ arb_mat_swap(arb_mat_t mat1, arb_mat_t mat2)
     *mat2 = t;
 }
 
+/* Window matrices */
+
+void arb_mat_window_init(arb_mat_t window, const arb_mat_t mat, slong r1, slong c1, slong r2, slong c2);
+
+ARB_MAT_INLINE void
+arb_mat_window_clear(arb_mat_t window)
+{
+    flint_free(window->rows);
+}
+
 /* Conversions */
 
 void arb_mat_set(arb_mat_t dest, const arb_mat_t src);
@@ -116,11 +126,43 @@ arb_mat_is_square(const arb_mat_t mat)
     return (mat->r == mat->c);
 }
 
+/* Radius and interval operations */
+
+ARB_MAT_INLINE void
+arb_mat_get_mid(arb_mat_t B, const arb_mat_t A)
+{
+    slong i, j;
+
+    for (i = 0; i < arb_mat_nrows(A); i++)
+        for (j = 0; j < arb_mat_ncols(A); j++)
+            arb_get_mid_arb(arb_mat_entry(B, i, j), arb_mat_entry(A, i, j));
+}
+
+ARB_MAT_INLINE void
+arb_mat_add_error_mag(arb_mat_t mat, const mag_t err)
+{
+    slong i, j;
+
+    for (i = 0; i < arb_mat_nrows(mat); i++)
+        for (j = 0; j < arb_mat_ncols(mat); j++)
+            arb_add_error_mag(arb_mat_entry(mat, i, j), err);
+}
+
 /* Special matrices */
 
 void arb_mat_zero(arb_mat_t mat);
 
 void arb_mat_one(arb_mat_t mat);
+
+void arb_mat_ones(arb_mat_t mat);
+
+void arb_mat_hilbert(arb_mat_t mat, slong prec);
+
+void arb_mat_pascal(arb_mat_t mat, int triangular, slong prec);
+
+void arb_mat_stirling(arb_mat_t mat, int kind, slong prec);
+
+void arb_mat_dct(arb_mat_t mat, int type, slong prec);
 
 void arb_mat_transpose(arb_mat_t mat1, const arb_mat_t mat2);
 
@@ -146,11 +188,14 @@ void arb_mat_mul_classical(arb_mat_t C, const arb_mat_t A, const arb_mat_t B, sl
 
 void arb_mat_mul_threaded(arb_mat_t C, const arb_mat_t A, const arb_mat_t B, slong prec);
 
+void _arb_mat_addmul_rad_mag_fast(arb_mat_t C, mag_srcptr A, mag_srcptr B, slong ar, slong ac, slong bc);
+
+void arb_mat_mul_block(arb_mat_t C, const arb_mat_t A, const arb_mat_t B, slong prec);
+
 void arb_mat_mul_entrywise(arb_mat_t res, const arb_mat_t mat1, const arb_mat_t mat2, slong prec);
 
-void arb_mat_sqr(arb_mat_t B, const arb_mat_t A, slong prec);
-
 void arb_mat_sqr_classical(arb_mat_t B, const arb_mat_t A, slong prec);
+void arb_mat_sqr(arb_mat_t B, const arb_mat_t A, slong prec);
 
 void arb_mat_pow_ui(arb_mat_t B, const arb_mat_t A, ulong exp, slong prec);
 
@@ -282,6 +327,16 @@ arb_mat_swap_rows(arb_mat_t mat, slong * perm, slong r, slong s)
 slong arb_mat_find_pivot_partial(const arb_mat_t mat,
                                     slong start_row, slong end_row, slong c);
 
+void arb_mat_solve_tril_classical(arb_mat_t X, const arb_mat_t L, const arb_mat_t B, int unit, slong prec);
+void arb_mat_solve_tril_recursive(arb_mat_t X, const arb_mat_t L, const arb_mat_t B, int unit, slong prec);
+void arb_mat_solve_tril(arb_mat_t X, const arb_mat_t L, const arb_mat_t B, int unit, slong prec);
+
+void arb_mat_solve_triu_classical(arb_mat_t X, const arb_mat_t U, const arb_mat_t B, int unit, slong prec);
+void arb_mat_solve_triu_recursive(arb_mat_t X, const arb_mat_t U, const arb_mat_t B, int unit, slong prec);
+void arb_mat_solve_triu(arb_mat_t X, const arb_mat_t U, const arb_mat_t B, int unit, slong prec);
+
+int arb_mat_lu_classical(slong * P, arb_mat_t LU, const arb_mat_t A, slong prec);
+int arb_mat_lu_recursive(slong * P, arb_mat_t LU, const arb_mat_t A, slong prec);
 int arb_mat_lu(slong * P, arb_mat_t LU, const arb_mat_t A, slong prec);
 
 void arb_mat_solve_lu_precomp(arb_mat_t X, const slong * perm,
@@ -289,8 +344,23 @@ void arb_mat_solve_lu_precomp(arb_mat_t X, const slong * perm,
 
 int arb_mat_solve(arb_mat_t X, const arb_mat_t A, const arb_mat_t B, slong prec);
 
+int arb_mat_solve_lu(arb_mat_t X, const arb_mat_t A, const arb_mat_t B, slong prec);
+
+int arb_mat_solve_precond(arb_mat_t X, const arb_mat_t A, const arb_mat_t B, slong prec);
+
+int arb_mat_solve_preapprox(arb_mat_t X, const arb_mat_t A,
+    const arb_mat_t B, const arb_mat_t R, const arb_mat_t T, slong prec);
+
+void arb_mat_approx_solve_triu(arb_mat_t X, const arb_mat_t U, const arb_mat_t B, int unit, slong prec);
+void arb_mat_approx_solve_tril(arb_mat_t X, const arb_mat_t L, const arb_mat_t B, int unit, slong prec);
+int arb_mat_approx_lu(slong * P, arb_mat_t LU, const arb_mat_t A, slong prec);
+void arb_mat_approx_solve_lu_precomp(arb_mat_t X, const slong * perm, const arb_mat_t A, const arb_mat_t B, slong prec);
+int arb_mat_approx_solve(arb_mat_t X, const arb_mat_t A, const arb_mat_t B, slong prec);
+
 int arb_mat_inv(arb_mat_t X, const arb_mat_t A, slong prec);
 
+void arb_mat_det_lu(arb_t det, const arb_mat_t A, slong prec);
+void arb_mat_det_precond(arb_t det, const arb_mat_t A, slong prec);
 void arb_mat_det(arb_t det, const arb_mat_t A, slong prec);
 
 int _arb_mat_cholesky_banachiewicz(arb_mat_t A, slong prec);

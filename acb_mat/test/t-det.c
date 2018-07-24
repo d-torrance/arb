@@ -1,5 +1,5 @@
 /*
-    Copyright (C) 2012 Fredrik Johansson
+    Copyright (C) 2012, 2018 Fredrik Johansson
 
     This file is part of Arb.
 
@@ -21,47 +21,29 @@ int main()
 
     flint_randinit(state);
 
-    for (iter = 0; iter < 10000 * arb_test_multiplier(); iter++)
+    for (iter = 0; iter < 2000 * arb_test_multiplier(); iter++)
     {
         fmpq_mat_t Q;
         fmpq_t Qdet;
         acb_mat_t A;
-        acb_t Adet, imagunit;
+        acb_t Adet;
         slong n, qbits, prec;
-        int imaginary;
 
-        n = n_randint(state, 8);
+        n = n_randint(state, 12);
         qbits = 1 + n_randint(state, 100);
         prec = 2 + n_randint(state, 200);
-        imaginary = n_randint(state, 2);
 
         fmpq_mat_init(Q, n, n);
         fmpq_init(Qdet);
 
         acb_mat_init(A, n, n);
         acb_init(Adet);
-        acb_init(imagunit);
 
         fmpq_mat_randtest(Q, state, qbits);
         fmpq_mat_det(Qdet, Q);
 
         acb_mat_set_fmpq_mat(A, Q, prec);
-
-        if (imaginary)
-        {
-            acb_onei(imagunit);
-            acb_mat_scalar_mul_acb(A, A, imagunit, prec);
-        }
-
         acb_mat_det(Adet, A, prec);
-
-        if (imaginary)
-        {
-            acb_onei(imagunit);
-            acb_inv(imagunit, imagunit, prec);
-            acb_pow_ui(imagunit, imagunit, n, prec);
-            acb_mul(Adet, Adet, imagunit, prec);
-        }
 
         if (!acb_contains_fmpq(Adet, Qdet))
         {
@@ -83,7 +65,64 @@ int main()
         fmpq_clear(Qdet);
         acb_mat_clear(A);
         acb_clear(Adet);
-        acb_clear(imagunit);
+    }
+
+    for (iter = 0; iter < 5000 * arb_test_multiplier(); iter++)
+    {
+        acb_mat_t A, B, AB;
+        acb_t detA, detB, detAB, t;
+        slong n, prec1, prec2, prec3;
+
+        n = n_randint(state, 12);
+        prec1 = 2 + n_randint(state, 200);
+        prec2 = 2 + n_randint(state, 200);
+        prec3 = 2 + n_randint(state, 200);
+
+        acb_mat_init(A, n, n);
+        acb_mat_init(B, n, n);
+        acb_mat_init(AB, n, n);
+        acb_init(detA);
+        acb_init(detB);
+        acb_init(detAB);
+        acb_init(t);
+
+        acb_mat_randtest(A, state, 2 + n_randint(state, 200), 2 + n_randint(state, 100));
+        acb_mat_randtest(B, state, 2 + n_randint(state, 200), 2 + n_randint(state, 100));
+        acb_mat_mul(AB, A, B, prec3);
+
+        acb_mat_det(detA, A, prec1);
+        acb_mat_det(detB, B, prec2);
+        acb_mat_det(detAB, AB, prec3);
+
+        acb_mul(t, detA, detB, 1000);
+
+        if (!acb_overlaps(t, detAB))
+        {
+            flint_printf("FAIL (overlap, iter = %wd)\n", iter);
+            flint_printf("n = %wd, prec1 = %wd, prec2 = %wd, prec3 = %wd\n", n, prec1, prec2, prec3);
+            flint_printf("\n");
+
+            flint_printf("A = \n"); acb_mat_printd(A, 15); flint_printf("\n\n");
+            flint_printf("detA = \n"); acb_printn(detA, 50, 0); flint_printf("\n\n");
+
+            flint_printf("B = \n"); acb_mat_printd(B, 15); flint_printf("\n\n");
+            flint_printf("detB = \n"); acb_printn(detB, 50, 0); flint_printf("\n\n");
+
+            flint_printf("A = \n"); acb_mat_printd(AB, 15); flint_printf("\n\n");
+            flint_printf("detAB = \n"); acb_printn(detAB, 50, 0); flint_printf("\n\n");
+
+            flint_printf("detA*detB = \n"); acb_printn(t, 50, 0); flint_printf("\n\n");
+
+            flint_abort();
+        }
+
+        acb_mat_clear(A);
+        acb_mat_clear(B);
+        acb_mat_clear(AB);
+        acb_clear(detA);
+        acb_clear(detB);
+        acb_clear(detAB);
+        acb_clear(t);
     }
 
     flint_randclear(state);
@@ -91,3 +130,4 @@ int main()
     flint_printf("PASS\n");
     return EXIT_SUCCESS;
 }
+

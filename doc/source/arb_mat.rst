@@ -58,6 +58,16 @@ Memory management
     The count excludes the size of the structure itself. Add
     ``sizeof(arb_mat_struct)`` to get the size of the object as a whole.
 
+.. function:: void arb_mat_window_init(arb_mat_t window, const arb_mat_t mat, slong r1, slong c1, slong r2, slong c2)
+
+    Initializes *window* to a window matrix into the submatrix of *mat*
+    starting at the corner at row *r1* and column *c1* (inclusive) and ending
+    at row *r2* and column *c2* (exclusive).
+
+.. function:: void arb_mat_window_clear(arb_mat_t window)
+
+    Frees the window matrix.
+
 Conversions
 -------------------------------------------------------------------------------
 
@@ -141,6 +151,58 @@ Special matrices
     Sets the entries on the main diagonal to ones,
     and all other entries to zero.
 
+.. function:: void arb_mat_ones(arb_mat_t mat)
+
+    Sets all entries in the matrix to ones.
+
+.. function:: void arb_mat_hilbert(arb_mat_t mat)
+
+    Sets *mat* to the Hilbert matrix, which has entries `A_{j,k} = 1/(j+k+1)`.
+
+.. function:: void arb_mat_pascal(arb_mat_t mat, int triangular, slong prec)
+
+    Sets *mat* to a Pascal matrix, whose entries are binomial coefficients.
+    If *triangular* is 0, constructs a full symmetric matrix
+    with the rows of Pascal's triangle as successive antidiagonals.
+    If *triangular* is 1, constructs the upper triangular matrix with
+    the rows of Pascal's triangle as columns, and if *triangular* is -1,
+    constructs the lower triangular matrix with the rows of Pascal's
+    triangle as rows.
+
+    The entries are computed using recurrence relations.
+    When the dimensions get large, some precision loss is possible; in that
+    case, the user may wish to create the matrix at slightly higher precision
+    and then round it to the final precision.
+
+.. function:: void arb_mat_stirling(arb_mat_t mat, int kind, slong prec)
+
+    Sets *mat* to a Stirling matrix, whose entries are Stirling numbers.
+    If *kind* is 0, the entries are set to the unsigned Stirling numbers
+    of the first kind. If *kind* is 1, the entries are set to the signed
+    Stirling numbers of the first kind. If *kind* is 2, the entries are
+    set to the Stirling numbers of the second kind.
+
+    The entries are computed using recurrence relations.
+    When the dimensions get large, some precision loss is possible; in that
+    case, the user may wish to create the matrix at slightly higher precision
+    and then round it to the final precision.
+
+.. function:: void arb_mat_dct(arb_mat_t mat, int type, slong prec)
+
+    Sets *mat* to the DCT (discrete cosine transform) matrix of order *n*
+    where *n* is the smallest dimension of *mat* (if *mat* is not square,
+    the matrix is extended periodically along the larger dimension).
+    There are many different conventions for defining DCT matrices; here,
+    we use the normalized "DCT-II" transform matrix
+
+    .. math ::
+
+        A_{j,k} = \sqrt{\frac{2}{n}} \cos\left(\frac{\pi j}{n} \left(k+\frac{1}{2}\right)\right)
+
+    which satisfies `A^{-1} = A^T`.
+    The *type* parameter is currently ignored and should be set to 0.
+    In the future, it might be used to select a different convention.
+
 Transpose
 -------------------------------------------------------------------------------
 
@@ -187,16 +249,24 @@ Arithmetic
 
 .. function:: void arb_mat_mul_threaded(arb_mat_t C, const arb_mat_t A, const arb_mat_t B, slong prec)
 
+.. function:: void arb_mat_mul_block(arb_mat_t C, const arb_mat_t A, const arb_mat_t B, slong prec)
+
 .. function:: void arb_mat_mul(arb_mat_t res, const arb_mat_t mat1, const arb_mat_t mat2, slong prec)
 
     Sets *res* to the matrix product of *mat1* and *mat2*. The operands must have
     compatible dimensions for matrix multiplication.
 
-    The *threaded* version splits the computation
-    over the number of threads returned by *flint_get_num_threads()*.
-    The default version automatically calls the *threaded* version
-    if the matrices are sufficiently large and more than one thread
-    can be used.
+    The *classical* version performs matrix multiplication in the trivial way.
+
+    The *block* version decomposes the input matrices into one or several
+    blocks of uniformly scaled matrices and multiplies 
+    large blocks via *fmpz_mat_mul*. It also invokes
+    :func:`_arb_mat_addmul_rad_mag_fast` for the radius matrix multiplications.
+
+    The *threaded* version performs classical multiplication but splits the
+    computation over the number of threads returned by *flint_get_num_threads()*.
+
+    The default version chooses an algorithm automatically.
 
 .. function:: void arb_mat_mul_entrywise(arb_mat_t C, const arb_mat_t A, const arb_mat_t B, slong prec)
 
@@ -215,6 +285,14 @@ Arithmetic
     Sets *res* to *mat* raised to the power *exp*. Requires that *mat*
     is a square matrix.
 
+.. function:: void _arb_mat_addmul_rad_mag_fast(arb_mat_t C, mag_srcptr A, mag_srcptr B, slong ar, slong ac, slong bc)
+
+    Helper function for matrix multiplication.
+    Adds to the radii of *C* the matrix product of the matrices represented
+    by *A* and *B*, where *A* is a linear array of coefficients in row-major
+    order and *B* is a linear array of coefficients in column-major order. 
+    This function assumes that all exponents are small and is unsafe
+    for general use.
 
 Scalar arithmetic
 -------------------------------------------------------------------------------
@@ -251,6 +329,10 @@ Scalar arithmetic
 Gaussian elimination and solving
 -------------------------------------------------------------------------------
 
+.. function:: int arb_mat_lu_classical(slong * perm, arb_mat_t LU, const arb_mat_t A, slong prec)
+
+.. function:: int arb_mat_lu_recursive(slong * perm, arb_mat_t LU, const arb_mat_t A, slong prec)
+
 .. function:: int arb_mat_lu(slong * perm, arb_mat_t LU, const arb_mat_t A, slong prec)
 
     Given an `n \times n` matrix `A`, computes an LU decomposition `PLU = A`
@@ -271,6 +353,33 @@ Gaussian elimination and solving
     computed to insufficient precision, or the LU decomposition was
     attempted at insufficient precision.
 
+    The *classical* version uses Gaussian elimination directly while
+    the *recursive* version performs the computation in a block recursive
+    way to benefit from fast matrix multiplication. The default version
+    chooses an algorithm automatically.
+
+.. function:: void arb_mat_solve_tril_classical(arb_mat_t X, const arb_mat_t L, const arb_mat_t B, int unit, slong prec)
+
+.. function:: void arb_mat_solve_tril_recursive(arb_mat_t X, const arb_mat_t L, const arb_mat_t B, int unit, slong prec)
+
+.. function:: void arb_mat_solve_tril(arb_mat_t X, const arb_mat_t L, const arb_mat_t B, int unit, slong prec)
+
+.. function:: void arb_mat_solve_triu_classical(arb_mat_t X, const arb_mat_t U, const arb_mat_t B, int unit, slong prec)
+
+.. function:: void arb_mat_solve_triu_recursive(arb_mat_t X, const arb_mat_t U, const arb_mat_t B, int unit, slong prec)
+
+.. function:: void arb_mat_solve_triu(arb_mat_t X, const arb_mat_t U, const arb_mat_t B, int unit, slong prec)
+
+    Solves the lower triangular system `LX = B` or the upper triangular system
+    `UX = B`, respectively. If *unit* is set, the main diagonal of *L* or *U*
+    is taken to consist of all ones, and in that case the actual entries on
+    the diagonal are not read at all and can contain other data.
+
+    The *classical* versions perform the computations iteratively while the
+    *recursive* versions perform the computations in a block recursive
+    way to benefit from fast matrix multiplication. The default versions
+    choose an algorithm automatically.
+
 .. function:: void arb_mat_solve_lu_precomp(arb_mat_t X, const slong * perm, const arb_mat_t LU, const arb_mat_t B, slong prec)
 
     Solves `AX = B` given the precomputed nonsingular LU decomposition `A = PLU`.
@@ -279,11 +388,47 @@ Gaussian elimination and solving
 
 .. function:: int arb_mat_solve(arb_mat_t X, const arb_mat_t A, const arb_mat_t B, slong prec)
 
+.. function:: int arb_mat_solve_lu(arb_mat_t X, const arb_mat_t A, const arb_mat_t B, slong prec)
+
+.. function:: int arb_mat_solve_precond(arb_mat_t X, const arb_mat_t A, const arb_mat_t B, slong prec)
+
     Solves `AX = B` where `A` is a nonsingular `n \times n` matrix
-    and `X` and `B` are `n \times m` matrices, using LU decomposition.
+    and `X` and `B` are `n \times m` matrices.
 
     If `m > 0` and `A` cannot be inverted numerically (indicating either that
     `A` is singular or that the precision is insufficient), the values in the
+    output matrix are left undefined and zero is returned. A nonzero return
+    value guarantees that `A` is invertible and that the exact solution
+    matrix is contained in the output.
+
+    Three algorithms are provided:
+
+    * The *lu* version performs LU decomposition directly in ball arithmetic.
+      This is fast, but the bounds typically blow up exponentially with *n*,
+      even if the system is well-conditioned. This algorithm is usually
+      the best choice at very high precision.
+    * The *precond* version computes an approximate inverse to precondition
+      the system [HS1967]_. This is usually several times slower than direct LU
+      decomposition, but the bounds do not blow up with *n* if the system is
+      well-conditioned. This algorithm is usually
+      the best choice for large systems at low to moderate precision.
+    * The default version selects between *lu* and *precomp* automatically.
+
+    The automatic choice should be reasonable most of the time, but users
+    may benefit from trying either *lu* or *precond* in specific applications.
+    For example, the *lu* solver often performs better for ill-conditioned
+    systems where use of very high precision is unavoidable.
+
+.. function:: int arb_mat_solve_preapprox(arb_mat_t X, const arb_mat_t A, const arb_mat_t B, const arb_mat_t R, const arb_mat_t T, slong prec)
+
+    Solves `AX = B` where `A` is a nonsingular `n \times n` matrix
+    and `X` and `B` are `n \times m` matrices, given an approximation
+    `R` of the matrix inverse of `A`, and given the approximation `T`
+    of the solution `X`.
+
+    If `m > 0` and `A` cannot be inverted numerically (indicating either that
+    `A` is singular or that the precision is insufficient, or that `R` is
+    not a close enough approximation of the inverse of `A`), the values in the
     output matrix are left undefined and zero is returned. A nonzero return
     value guarantees that `A` is invertible and that the exact solution
     matrix is contained in the output.
@@ -299,13 +444,29 @@ Gaussian elimination and solving
     A nonzero return value guarantees that the matrix is invertible
     and that the exact inverse is contained in the output.
 
+.. function:: void arb_mat_det_lu(arb_t det, const arb_mat_t A, slong prec)
+
+.. function:: void arb_mat_det_precond(arb_t det, const arb_mat_t A, slong prec)
+
 .. function:: void arb_mat_det(arb_t det, const arb_mat_t A, slong prec)
 
-    Computes the determinant of the matrix, using Gaussian elimination
-    with partial pivoting. If at some point an invertible pivot element
-    cannot be found, the elimination is stopped and the magnitude of the
-    determinant of the remaining submatrix is bounded using
-    Hadamard's inequality.
+    Sets *det* to the determinant of the matrix *A*.
+
+    The *lu* version uses Gaussian elimination with partial pivoting. If at
+    some point an invertible pivot element cannot be found, the elimination is
+    stopped and the magnitude of the determinant of the remaining submatrix
+    is bounded using Hadamard's inequality.
+
+    The *precond* version computes an approximate LU factorization of *A*
+    and multiplies by the inverse *L* and *U* martices as preconditioners
+    to obtain a matrix close to the identity matrix [Rum2010]_. An enclosure
+    for this determinant is computed using Gershgorin circles. This is about
+    four times slower than direct Gaussian elimination, but much more
+    numerically stable.
+
+    The default version automatically selects between the *lu* and *precond*
+    versions and additionally handles small or triangular matrices
+    by direct formulas.
 
 Cholesky decomposition and solving
 -------------------------------------------------------------------------------
@@ -487,3 +648,40 @@ Sparsity structure
 .. function:: slong arb_mat_count_not_is_zero(const arb_mat_t mat)
 
     Returns the number of entries of *mat* that are not certainly zero.
+
+Component and error operations
+-------------------------------------------------------------------------------
+
+.. function:: void arb_mat_get_mid(arb_mat_t B, const arb_mat_t A)
+
+    Sets the entries of *B* to the exact midpoints of the entries of *A*.
+
+.. function:: void arb_mat_add_error_mag(arb_mat_t mat, const mag_t err)
+
+    Adds *err* in-place to the radii of the entries of *mat*.
+
+Approximate solving
+-------------------------------------------------------------------------------
+
+.. function:: void arb_mat_approx_solve_triu(arb_mat_t X, const arb_mat_t U, const arb_mat_t B, int unit, slong prec)
+
+.. function:: void arb_mat_approx_solve_tril(arb_mat_t X, const arb_mat_t L, const arb_mat_t B, int unit, slong prec)
+
+.. function:: int arb_mat_approx_lu(slong * P, arb_mat_t LU, const arb_mat_t A, slong prec)
+
+.. function:: void arb_mat_approx_solve_lu_precomp(arb_mat_t X, const slong * perm, const arb_mat_t A, const arb_mat_t B, slong prec)
+
+.. function:: int arb_mat_approx_solve(arb_mat_t X, const arb_mat_t A, const arb_mat_t B, slong prec)
+
+    These methods perform approximate solving *without any error control*.
+    The radii in the input matrices are ignored, the computations are done
+    numerically with floating-point arithmetic (using ordinary
+    Gaussian elimination and triangular solving, accelerated through
+    the use of block recursive strategies for large matrices), and the
+    output matrices are set to the approximate floating-point results with
+    zeroed error bounds.
+
+    Approximate solutions are useful for computing preconditioning matrices
+    for certified solutions. Some users may also find these methods useful
+    for doing ordinary numerical linear algebra in applications where
+    error bounds are not needed.

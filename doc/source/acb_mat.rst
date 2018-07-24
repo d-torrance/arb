@@ -58,6 +58,16 @@ Memory management
     The count excludes the size of the structure itself. Add
     ``sizeof(acb_mat_struct)`` to get the size of the object as a whole.
 
+.. function:: void acb_mat_window_init(acb_mat_t window, const acb_mat_t mat, slong r1, slong c1, slong r2, slong c2)
+
+    Initializes *window* to a window matrix into the submatrix of *mat*
+    starting at the corner at row *r1* and column *c1* (inclusive) and ending
+    at row *r2* and column *c2* (exclusive).
+
+.. function:: void acb_mat_window_clear(acb_mat_t window)
+
+    Frees the window matrix.
+
 Conversions
 -------------------------------------------------------------------------------
 
@@ -150,6 +160,24 @@ Special matrices
     Sets the entries on the main diagonal to ones,
     and all other entries to zero.
 
+.. function:: void acb_mat_ones(acb_mat_t mat)
+
+    Sets all entries in the matrix to ones.
+
+.. function:: void acb_mat_dft(acb_mat_t mat, int type, slong prec)
+
+    Sets *mat* to the DFT (discrete Fourier transform) matrix of order *n*
+    where *n* is the smallest dimension of *mat* (if *mat* is not square,
+    the matrix is extended periodically along the larger dimension).
+    Here, we use the normalized DFT matrix
+
+    .. math ::
+
+        A_{j,k} = \frac{\omega^{jk}}{\sqrt{n}}, \quad \omega = e^{-2\pi i/n}.
+
+    The *type* parameter is currently ignored and should be set to 0.
+    In the future, it might be used to select a different convention.
+
 Transpose
 -------------------------------------------------------------------------------
 
@@ -157,6 +185,15 @@ Transpose
 
     Sets *dest* to the exact transpose *src*. The operands must have
     compatible dimensions. Aliasing is allowed.
+
+.. function:: void acb_mat_conjugate_transpose(acb_mat_t dest, const acb_mat_t src)
+
+    Sets *dest* to the conjugate transpose of *src*. The operands must have
+    compatible dimensions. Aliasing is allowed.
+
+.. function:: void acb_mat_conjugate(acb_mat_t dest, const acb_mat_t src)
+
+    Sets *dest* to the elementwise complex conjugate of *src*.
 
 Norms
 -------------------------------------------------------------------------------
@@ -193,25 +230,33 @@ Arithmetic
     Sets *res* to the difference of *mat1* and *mat2*. The operands must have
     the same dimensions.
 
-.. function:: void acb_mat_mul(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec)
-
 .. function:: void acb_mat_mul_classical(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec)
 
 .. function:: void acb_mat_mul_threaded(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec)
 
+.. function:: void acb_mat_mul_reorder(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec)
+
+.. function:: void acb_mat_mul(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec)
+
     Sets *res* to the matrix product of *mat1* and *mat2*. The operands must have
     compatible dimensions for matrix multiplication.
 
-    The *threaded* version splits the computation
-    over the number of threads returned by *flint_get_num_threads()*.
-    The default version automatically calls the *threaded* version
-    if the matrices are sufficiently large and more than one thread
-    can be used.
+    The *classical* version performs matrix multiplication in the trivial way.
+
+    The *threaded* version performs classical multiplication but splits the
+    computation over the number of threads returned by *flint_get_num_threads()*.
+
+    The *reorder* version reorders the data and performs one to four real
+    matrix multiplications via :func:`arb_mat_mul`.
+
+    The default version chooses an algorithm automatically.
 
 .. function:: void acb_mat_mul_entrywise(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec)
 
     Sets *res* to the entrywise product of *mat1* and *mat2*.
     The operands must have the same dimensions.
+
+.. function:: void acb_mat_sqr_classical(acb_mat_t res, const acb_mat_t mat, slong prec)
 
 .. function:: void acb_mat_sqr(acb_mat_t res, const acb_mat_t mat, slong prec)
 
@@ -265,6 +310,10 @@ Scalar arithmetic
 Gaussian elimination and solving
 -------------------------------------------------------------------------------
 
+.. function:: int acb_mat_lu_classical(slong * perm, acb_mat_t LU, const acb_mat_t A, slong prec)
+
+.. function:: int acb_mat_lu_recursive(slong * perm, acb_mat_t LU, const acb_mat_t A, slong prec)
+
 .. function:: int acb_mat_lu(slong * perm, acb_mat_t LU, const acb_mat_t A, slong prec)
 
     Given an `n \times n` matrix `A`, computes an LU decomposition `PLU = A`
@@ -285,6 +334,33 @@ Gaussian elimination and solving
     computed to insufficient precision, or the LU decomposition was
     attempted at insufficient precision.
 
+    The *classical* version uses Gaussian elimination directly while
+    the *recursive* version performs the computation in a block recursive
+    way to benefit from fast matrix multiplication. The default version
+    chooses an algorithm automatically.
+
+.. function:: void acb_mat_solve_tril_classical(acb_mat_t X, const acb_mat_t L, const acb_mat_t B, int unit, slong prec)
+
+.. function:: void acb_mat_solve_tril_recursive(acb_mat_t X, const acb_mat_t L, const acb_mat_t B, int unit, slong prec)
+
+.. function:: void acb_mat_solve_tril(acb_mat_t X, const acb_mat_t L, const acb_mat_t B, int unit, slong prec)
+
+.. function:: void acb_mat_solve_triu_classical(acb_mat_t X, const acb_mat_t U, const acb_mat_t B, int unit, slong prec)
+
+.. function:: void acb_mat_solve_triu_recursive(acb_mat_t X, const acb_mat_t U, const acb_mat_t B, int unit, slong prec)
+
+.. function:: void acb_mat_solve_triu(acb_mat_t X, const acb_mat_t U, const acb_mat_t B, int unit, slong prec)
+
+    Solves the lower triangular system `LX = B` or the upper triangular system
+    `UX = B`, respectively. If *unit* is set, the main diagonal of *L* or *U*
+    is taken to consist of all ones, and in that case the actual entries on
+    the diagonal are not read at all and can contain other data.
+
+    The *classical* versions perform the computations iteratively while the
+    *recursive* versions perform the computations in a block recursive
+    way to benefit from fast matrix multiplication. The default versions
+    choose an algorithm automatically.
+
 .. function:: void acb_mat_solve_lu_precomp(acb_mat_t X, const slong * perm, const acb_mat_t LU, const acb_mat_t B, slong prec)
 
     Solves `AX = B` given the precomputed nonsingular LU decomposition `A = PLU`.
@@ -293,14 +369,36 @@ Gaussian elimination and solving
 
 .. function:: int acb_mat_solve(acb_mat_t X, const acb_mat_t A, const acb_mat_t B, slong prec)
 
+.. function:: int acb_mat_solve_lu(acb_mat_t X, const acb_mat_t A, const acb_mat_t B, slong prec)
+
+.. function:: int acb_mat_solve_precond(acb_mat_t X, const acb_mat_t A, const acb_mat_t B, slong prec)
+
     Solves `AX = B` where `A` is a nonsingular `n \times n` matrix
-    and `X` and `B` are `n \times m` matrices, using LU decomposition.
+    and `X` and `B` are `n \times m` matrices.
 
     If `m > 0` and `A` cannot be inverted numerically (indicating either that
     `A` is singular or that the precision is insufficient), the values in the
     output matrix are left undefined and zero is returned. A nonzero return
     value guarantees that `A` is invertible and that the exact solution
     matrix is contained in the output.
+
+    Three algorithms are provided:
+
+    * The *lu* version performs LU decomposition directly in ball arithmetic.
+      This is fast, but the bounds typically blow up exponentially with *n*,
+      even if the system is well-conditioned. This algorithm is usually
+      the best choice at very high precision.
+    * The *precond* version computes an approximate inverse to precondition
+      the system. This is usually several times slower than direct LU
+      decomposition, but the bounds do not blow up with *n* if the system is
+      well-conditioned. This algorithm is usually
+      the best choice for large systems at low to moderate precision.
+    * The default version selects between *lu* and *precomp* automatically.
+
+    The automatic choice should be reasonable most of the time, but users
+    may benefit from trying either *lu* or *precond* in specific applications.
+    For example, the *lu* solver often performs better for ill-conditioned
+    systems where use of very high precision is unavoidable.
 
 .. function:: int acb_mat_inv(acb_mat_t X, const acb_mat_t A, slong prec)
 
@@ -313,13 +411,29 @@ Gaussian elimination and solving
     A nonzero return value guarantees that the matrix is invertible
     and that the exact inverse is contained in the output.
 
+.. function:: void acb_mat_det_lu(acb_t det, const acb_mat_t A, slong prec)
+
+.. function:: void acb_mat_det_precond(acb_t det, const acb_mat_t A, slong prec)
+
 .. function:: void acb_mat_det(acb_t det, const acb_mat_t A, slong prec)
 
-    Computes the determinant of the matrix, using Gaussian elimination
-    with partial pivoting. If at some point an invertible pivot element
-    cannot be found, the elimination is stopped and the magnitude of the
-    determinant of the remaining submatrix is bounded using
-    Hadamard's inequality.
+    Sets *det* to the determinant of the matrix *A*.
+
+    The *lu* version uses Gaussian elimination with partial pivoting. If at
+    some point an invertible pivot element cannot be found, the elimination is
+    stopped and the magnitude of the determinant of the remaining submatrix
+    is bounded using Hadamard's inequality.
+
+    The *precond* version computes an approximate LU factorization of *A*
+    and multiplies by the inverse *L* and *U* martices as preconditioners
+    to obtain a matrix close to the identity matrix [Rum2010]_. An enclosure
+    for this determinant is computed using Gershgorin circles. This is about
+    four times slower than direct Gaussian elimination, but much more
+    numerically stable.
+
+    The default version automatically selects between the *lu* and *precond*
+    versions and additionally handles small or triangular matrices
+    by direct formulas.
 
 Characteristic polynomial
 -------------------------------------------------------------------------------
@@ -357,3 +471,41 @@ Special functions
 
     Sets *trace* to the trace of the matrix, i.e. the sum of entries on the
     main diagonal of *mat*. The matrix is required to be square.
+
+
+Component and error operations
+-------------------------------------------------------------------------------
+
+.. function:: void acb_mat_get_mid(acb_mat_t B, const acb_mat_t A)
+
+    Sets the entries of *B* to the exact midpoints of the entries of *A*.
+
+.. function:: void acb_mat_add_error_mag(acb_mat_t mat, const mag_t err)
+
+    Adds *err* in-place to the radii of the entries of *mat*.
+
+Approximate solving
+-------------------------------------------------------------------------------
+
+.. function:: void acb_mat_approx_solve_triu(acb_mat_t X, const acb_mat_t U, const acb_mat_t B, int unit, slong prec)
+
+.. function:: void acb_mat_approx_solve_tril(acb_mat_t X, const acb_mat_t L, const acb_mat_t B, int unit, slong prec)
+
+.. function:: int acb_mat_approx_lu(slong * P, acb_mat_t LU, const acb_mat_t A, slong prec)
+
+.. function:: void acb_mat_approx_solve_lu_precomp(acb_mat_t X, const slong * perm, const acb_mat_t A, const acb_mat_t B, slong prec)
+
+.. function:: int acb_mat_approx_solve(acb_mat_t X, const acb_mat_t A, const acb_mat_t B, slong prec)
+
+    These methods perform approximate solving *without any error control*.
+    The radii in the input matrices are ignored, the computations are done
+    numerically with floating-point arithmetic (using ordinary
+    Gaussian elimination and triangular solving, accelerated through
+    the use of block recursive strategies for large matrices), and the
+    output matrices are set to the approximate floating-point results with
+    zeroed error bounds.
+
+    Approximate solutions are useful for computing preconditioning matrices
+    for certified solutions. Some users may also find these methods useful
+    for doing ordinary numerical linear algebra in applications where
+    error bounds are not needed.
