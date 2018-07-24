@@ -294,6 +294,7 @@ void mag_add(mag_t z, const mag_t x, const mag_t y);
 void mag_add_lower(mag_t z, const mag_t x, const mag_t y);
 
 void mag_add_ui(mag_t z, const mag_t x, ulong y);
+void mag_add_ui_lower(mag_t res, const mag_t x, ulong y);
 
 void mag_add_ui_2exp_si(mag_t z, const mag_t x, ulong y, slong e);
 
@@ -623,6 +624,12 @@ void mag_expinv_lower(mag_t y, const mag_t x);
 
 void mag_expm1(mag_t y, const mag_t x);
 void mag_exp_tail(mag_t z, const mag_t x, ulong N);
+
+void mag_sinh(mag_t y, const mag_t x);
+void mag_sinh_lower(mag_t y, const mag_t x);
+
+void mag_cosh(mag_t y, const mag_t x);
+void mag_cosh_lower(mag_t y, const mag_t x);
 
 void mag_pow_ui(mag_t z, const mag_t x, ulong e);
 void mag_pow_ui_lower(mag_t z, const mag_t x, ulong e);

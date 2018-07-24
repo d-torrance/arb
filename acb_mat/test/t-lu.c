@@ -39,7 +39,7 @@ int main()
         slong i, j, n, qbits, prec, *perm;
         int q_invertible, r_invertible;
 
-        n = n_randint(state, 8);
+        n = n_randint(state, 10);
         qbits = 1 + n_randint(state, 100);
         prec = 2 + n_randint(state, 202);
 

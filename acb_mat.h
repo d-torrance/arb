@@ -66,6 +66,16 @@ acb_mat_swap(acb_mat_t mat1, acb_mat_t mat2)
     *mat2 = t;
 }
 
+/* Window matrices */
+
+void acb_mat_window_init(acb_mat_t window, const acb_mat_t mat, slong r1, slong c1, slong r2, slong c2);
+
+ARB_MAT_INLINE void
+acb_mat_window_clear(acb_mat_t window)
+{
+    flint_free(window->rows);
+}
+
 /* Conversions */
 
 void acb_mat_set(acb_mat_t dest, const acb_mat_t src);
@@ -124,13 +134,53 @@ acb_mat_is_square(const acb_mat_t mat)
     return (mat->r == mat->c);
 }
 
+/* Radius and interval operations */
+
+ACB_MAT_INLINE void
+acb_mat_get_mid(acb_mat_t B, const acb_mat_t A)
+{
+    slong i, j;
+
+    for (i = 0; i < acb_mat_nrows(A); i++)
+    {
+        for (j = 0; j < acb_mat_ncols(A); j++)
+        {
+            arb_get_mid_arb(acb_realref(acb_mat_entry(B, i, j)), acb_realref(acb_mat_entry(A, i, j)));
+            arb_get_mid_arb(acb_imagref(acb_mat_entry(B, i, j)), acb_imagref(acb_mat_entry(A, i, j)));
+        }
+    }
+}
+
+ACB_MAT_INLINE void
+acb_mat_add_error_mag(acb_mat_t mat, const mag_t err)
+{
+    slong i, j;
+
+    for (i = 0; i < acb_mat_nrows(mat); i++)
+        for (j = 0; j < acb_mat_ncols(mat); j++)
+            acb_add_error_mag(acb_mat_entry(mat, i, j), err);
+}
+
 /* Special matrices */
 
 void acb_mat_zero(acb_mat_t mat);
 
 void acb_mat_one(acb_mat_t mat);
 
+void acb_mat_ones(acb_mat_t mat);
+
+void acb_mat_dft(acb_mat_t res, int kind, slong prec);
+
 void acb_mat_transpose(acb_mat_t mat1, const acb_mat_t mat2);
+
+void acb_mat_conjugate(acb_mat_t mat1, const acb_mat_t mat2);
+
+ACB_MAT_INLINE void
+acb_mat_conjugate_transpose(acb_mat_t mat1, const acb_mat_t mat2)
+{
+    acb_mat_transpose(mat1, mat2);
+    acb_mat_conjugate(mat1, mat1);
+}
 
 /* Norms */
 
@@ -148,14 +198,14 @@ void acb_mat_add(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slon
 
 void acb_mat_sub(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec);
 
-void acb_mat_mul(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec);
-
 void acb_mat_mul_classical(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec);
-
 void acb_mat_mul_threaded(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec);
+void acb_mat_mul_reorder(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec);
+void acb_mat_mul(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec);
 
 void acb_mat_mul_entrywise(acb_mat_t res, const acb_mat_t mat1, const acb_mat_t mat2, slong prec);
 
+void acb_mat_sqr_classical(acb_mat_t res, const acb_mat_t mat, slong prec);
 void acb_mat_sqr(acb_mat_t res, const acb_mat_t mat, slong prec);
 
 void acb_mat_pow_ui(acb_mat_t B, const acb_mat_t A, ulong exp, slong prec);
@@ -318,15 +368,37 @@ acb_mat_swap_rows(acb_mat_t mat, slong * perm, slong r, slong s)
 slong acb_mat_find_pivot_partial(const acb_mat_t mat,
                                     slong start_row, slong end_row, slong c);
 
+void acb_mat_solve_tril_classical(acb_mat_t X, const acb_mat_t L, const acb_mat_t B, int unit, slong prec);
+void acb_mat_solve_tril_recursive(acb_mat_t X, const acb_mat_t L, const acb_mat_t B, int unit, slong prec);
+void acb_mat_solve_tril(acb_mat_t X, const acb_mat_t L, const acb_mat_t B, int unit, slong prec);
+
+void acb_mat_solve_triu_classical(acb_mat_t X, const acb_mat_t U, const acb_mat_t B, int unit, slong prec);
+void acb_mat_solve_triu_recursive(acb_mat_t X, const acb_mat_t U, const acb_mat_t B, int unit, slong prec);
+void acb_mat_solve_triu(acb_mat_t X, const acb_mat_t U, const acb_mat_t B, int unit, slong prec);
+
+int acb_mat_lu_classical(slong * P, acb_mat_t LU, const acb_mat_t A, slong prec);
+int acb_mat_lu_recursive(slong * P, acb_mat_t LU, const acb_mat_t A, slong prec);
 int acb_mat_lu(slong * P, acb_mat_t LU, const acb_mat_t A, slong prec);
 
 void acb_mat_solve_lu_precomp(acb_mat_t X, const slong * perm,
     const acb_mat_t A, const acb_mat_t B, slong prec);
 
+int acb_mat_solve_lu(acb_mat_t X, const acb_mat_t A, const acb_mat_t B, slong prec);
+
 int acb_mat_solve(acb_mat_t X, const acb_mat_t A, const acb_mat_t B, slong prec);
+
+int acb_mat_solve_precond(acb_mat_t X, const acb_mat_t A, const acb_mat_t B, slong prec);
+
+void acb_mat_approx_solve_triu(acb_mat_t X, const acb_mat_t U, const acb_mat_t B, int unit, slong prec);
+void acb_mat_approx_solve_tril(acb_mat_t X, const acb_mat_t L, const acb_mat_t B, int unit, slong prec);
+int acb_mat_approx_lu(slong * P, acb_mat_t LU, const acb_mat_t A, slong prec);
+void acb_mat_approx_solve_lu_precomp(acb_mat_t X, const slong * perm, const acb_mat_t A, const acb_mat_t B, slong prec);
+int acb_mat_approx_solve(acb_mat_t X, const acb_mat_t A, const acb_mat_t B, slong prec);
 
 int acb_mat_inv(acb_mat_t X, const acb_mat_t A, slong prec);
 
+void acb_mat_det_lu(acb_t det, const acb_mat_t A, slong prec);
+void acb_mat_det_precond(acb_t det, const acb_mat_t A, slong prec);
 void acb_mat_det(acb_t det, const acb_mat_t A, slong prec);
 
 /* Special functions */

@@ -32,14 +32,14 @@ int main()
 
     flint_randinit(state);
 
-    for (iter = 0; iter < 100000 * arb_test_multiplier(); iter++)
+    for (iter = 0; iter < 10000 * arb_test_multiplier(); iter++)
     {
         fmpq_mat_t Q;
         arb_mat_t A, LU, P, L, U, T;
         slong i, j, n, qbits, prec, *perm;
         int q_invertible, r_invertible;
 
-        n = n_randint(state, 8);
+        n = n_randint(state, 10);
         qbits = 1 + n_randint(state, 100);
         prec = 2 + n_randint(state, 202);
 
