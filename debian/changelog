@@ -1,8 +1,16 @@
-flint-arb (2.14.0-1) experimental; urgency=medium
+flint-arb (1:2.14.0-1) experimental; urgency=medium
 
-  * New upstream release.
+  * New upstream release
 
  -- Julien Puydt <jpuydt@debian.org>  Tue, 24 Jul 2018 19:13:55 +0200
+
+flint-arb (1:2.12.0-3) unstable; urgency=medium
+
+  * Team upload to unstable.
+  * Introducing epoch after accidental upload of flint-arb 2.13
+    which is incompatible with sagemath 8.2.
+
+ -- Tobias Hansen <thansen@debian.org>  Tue, 26 Jun 2018 17:07:30 +0200
 
 flint-arb (2.13.0-1) unstable; urgency=medium
 
