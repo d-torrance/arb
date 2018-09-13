@@ -1,0 +1,68 @@
+Author: Fredrik Johansson
+Description: make a test more verbose to fix portability issues
+Forwarded: no (comes from upstream, temporary)
+
+--- a/acb_dirichlet/stieltjes.c
++++ b/acb_dirichlet/stieltjes.c
+@@ -508,6 +508,8 @@
+ 
+     fmpz_add_ui(n1, n, 1);
+ 
++    printf("stieltjes_integral2 "); fmpz_print(n); printf(" "); acb_printn(alpha, 30, 0); printf("%ld\n", prec);
++
+     param.n1 = n1;
+     param.alpha = alpha;
+ 
+@@ -516,6 +518,9 @@
+     stieltjes_choose_N(N, n1, alpha, prec);
+     stieltjes_tail_bound(bound, N, n1, alpha);
+ 
++    printf("N = "); arb_printn(N, 30, 0); printf("\n");
++    printf("bound = "); mag_printd(bound, 10); printf("\n");
++
+     if (acb_is_real(alpha) &&
+         arf_cmpabs_2exp_si(arb_midref(acb_realref(alpha)), 2) < 0 &&
+         fmpz_cmp_ui(n1, 5000) < 0)
+@@ -544,17 +549,24 @@
+         cancellation = 0;
+     }
+ 
++    printf("C = "); arb_printn(C, 30, 0); printf("\n");
++    printf("cancellation = %f\n", cancellation);
++
+     mag_mul_2exp_si(tol, tol, -prec - 5);
+ 
+     /* todo: 1 * fmpz_bits(n1) should be enough, but acb powering is
+        inaccurate */
+     wp = prec + 2 * fmpz_bits(n1) + cancellation + 10;
+ 
++    printf("wp = %ld\n", wp);
++
+     acb_calc_integrate_opt_init(opt);
+ 
+     /* opt->verbose = 1; */
+     opt->deg_limit = 100 + 1.2 * prec;   /* Small speedup. */
+ 
++    opt->verbose = 2;
++
+     if (arb_is_zero(C))
+     {
+         acb_zero(a);
+@@ -586,6 +598,8 @@
+         acb_add(v, v, w, wp);
+     }
+ 
++    printf("v = "); acb_printn(v, 30, 0); printf("\n");
++
+     acb_add_error_mag(v, bound);
+ 
+     acb_const_pi(b, wp);
+@@ -754,7 +768,7 @@
+     cutoff = FLINT_MAX(100, prec / 2);
+     cutoff = FLINT_MIN(cutoff, 10000);
+ 
+-    if (acb_is_one(a) && fmpz_cmp_ui(n, cutoff) >= 0)
++    if (fmpz_cmp_ui(n, cutoff) >= 0)
+     {
+         acb_dirichlet_stieltjes_integral(res, n, a, prec);
+     }
