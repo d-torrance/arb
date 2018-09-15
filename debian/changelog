@@ -1,6 +1,7 @@
 flint-arb (1:2.14.0-2) experimental; urgency=medium
 
   * Add patch to fix testuite on most architectures.
+  * Bump std-ver to 4.2.1. 
 
  -- Julien Puydt <jpuydt@debian.org>  Sat, 15 Sep 2018 10:21:23 +0200
 
