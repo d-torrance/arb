@@ -1,7 +1,13 @@
+flint-arb (1:2.14.0-3) experimental; urgency=medium
+
+  * Add patch to fix testsuite on arm* architectures.
+  * Bump std-ver to 4.2.1.
+
+ -- Julien Puydt <jpuydt@debian.org>  Tue, 18 Sep 2018 21:28:48 +0200
+
 flint-arb (1:2.14.0-2) experimental; urgency=medium
 
   * Add patch to fix testuite on most architectures.
-  * Bump std-ver to 4.2.1. 
 
  -- Julien Puydt <jpuydt@debian.org>  Sat, 15 Sep 2018 10:21:23 +0200
 
