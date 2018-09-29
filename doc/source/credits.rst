@@ -58,7 +58,7 @@ This list (ordered by time of first contribution) is probably incomplete.
 * Tommy Hofmann - matrix transpose, comparison, other utility methods, Julia interface
 * Alexander Kobel - documentation and code cleanup patches
 * Hrvoje Abraham - patches for MinGW compatibility
-* Julien Puydt - soname versioning support
+* Julien Puydt - soname versioning support, bug reports, Debian testing
 * Jeroen Demeyer - patch for major bug on PPC64
 * Isuru Fernando - continuous integration setup, support for cmake and MSVC builds
 * François Bissey - build system patches
@@ -68,6 +68,7 @@ This list (ordered by time of first contribution) is probably incomplete.
 * Vincent Delecroix - various feedback and patches, work on Sage interface
 * D.H.J Polymath - Riemann xi function
 * Joel Dahne - feedback and improvements for Legendre functions
+* Gianfranco Costamagna - bug reports, Debian testing
 
 Funding
 -------------------------------------------------------------------------------
@@ -235,6 +236,8 @@ Bibliography
 .. [Pet1999] \K. Petras, "On the computation of the Gauss-Legendre quadrature formula with a given precision", Journal of Computational and Applied Mathematics 112 (1999), 253-267
 
 .. [PS1973] \M. S. Paterson and L. J. Stockmeyer, "On the number of nonscalar multiplications necessary to evaluate polynomials", SIAM J. Comput (1973)
+
+.. [PS1991] \G. Pittaluga and L. Sacripante, "Inequalities for the zeros of the Airy functions", SIAM J. Math. Anal. 22:1 (1991), 260-267.
 
 .. [Rum2010] \S. M. Rump, "Verification methods: Rigorous results using floating-point arithmetic", Acta Numerica 19 (2010), 287-449.
 
