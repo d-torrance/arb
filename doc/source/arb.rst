@@ -748,7 +748,7 @@ Arithmetic
     Sets `z = z - x \cdot y`, rounded to prec bits. The precision can be
     *ARF_PREC_EXACT* provided that the result fits in memory.
 
-.. function:: void arb_inv(arb_t y, const arb_t x, slong prec)
+.. function:: void arb_inv(arb_t z, const arb_t x, slong prec)
 
     Sets *z* to `1 / x`.
 
@@ -781,6 +781,52 @@ Arithmetic
 .. function:: void arb_div_2expm1_ui(arb_t z, const arb_t x, ulong n, slong prec)
 
     Sets `z = x / (2^n - 1)`, rounded to *prec* bits.
+
+Dot product
+-------------------------------------------------------------------------------
+
+.. function:: void arb_dot_precise(arb_t res, const arb_t s, int subtract, arb_srcptr x, slong xstep, arb_srcptr y, slong ystep, slong len, slong prec)
+
+.. function:: void arb_dot_simple(arb_t res, const arb_t s, int subtract, arb_srcptr x, slong xstep, arb_srcptr y, slong ystep, slong len, slong prec)
+
+.. function:: void arb_dot(arb_t res, const arb_t s, int subtract, arb_srcptr x, slong xstep, arb_srcptr y, slong ystep, slong len, slong prec)
+
+    Computes the dot product of the vectors *x* and *y*, setting
+    *res* to `s + (-1)^{subtract} \sum_{i=0}^{len-1} x_i y_i`.
+
+    The initial term *s* is optional and can be
+    omitted by passing *NULL* (equivalently, `s = 0`).
+    The parameter *subtract* must be 0 or 1.
+    The length *len* is allowed to be negative, which is equivalent
+    to a length of zero.
+    The parameters *xstep* or *ystep* specify a step length for
+    traversing subsequences of the vectors *x* and *y*; either can be
+    negative to step in the reverse direction starting from
+    the initial pointer.
+    Aliasing is allowed between *res* and *s* but not between
+    *res* and the entries of *x* and *y*.
+
+    The default version determines the optimal precision for each term
+    and performs all internal calculations using mpn arithmetic
+    with minimal overhead. This is the preferred way to compute a
+    dot product; it is generally much faster and more precise
+    than a simple loop.
+
+    The *simple* version performs fused multiply-add operations in
+    a simple loop. This can be used for
+    testing purposes and is also used as a fallback by the
+    default version when the exponents are out of range
+    for the optimized code.
+
+    The *precise* version computes the dot product exactly up to the
+    final rounding. This can be extremely slow and is only intended
+    for testing.
+
+.. function:: void arb_approx_dot(arb_t res, const arb_t s, int subtract, arb_srcptr x, slong xstep, arb_srcptr y, slong ystep, slong len, slong prec)
+
+    Computes an approximate dot product *without error bounds*.
+    The radii of the inputs are ignored (only the midpoints are read)
+    and only the midpoint of the output is written.
 
 Powers and roots
 -------------------------------------------------------------------------------
@@ -1709,10 +1755,6 @@ Vector functions
 .. function:: void _arb_vec_scalar_addmul(arb_ptr res, arb_srcptr vec, slong len, const arb_t c, slong prec)
 
    Performs the respective scalar operation elementwise.
-
-.. function:: void _arb_vec_dot(arb_t res, arb_srcptr vec1, arb_srcptr vec2, slong len2, slong prec)
-
-    Sets *res* to the dot product of *vec1* and *vec2*.
 
 .. function:: void _arb_vec_get_mag(mag_t bound, arb_srcptr vec, slong len, slong prec)
 

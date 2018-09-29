@@ -11,10 +11,28 @@
 
 #include "arb.h"
 
+/* mag_mul_2exp_si is non-inline, but avoid overhead here */
+static __inline__ void
+_mag_mul_2exp_si(mag_t z, const mag_t x, slong y)
+{
+    if (mag_is_special(x))
+    {
+        mag_set(z, x);
+    }
+    else
+    {
+        if (y >= ADD2_FAST_MIN && y <= ADD2_FAST_MAX)
+            _fmpz_add_fast(MAG_EXPREF(z), MAG_EXPREF(x), y);
+        else
+            fmpz_add_si(MAG_EXPREF(z), MAG_EXPREF(x), y);
+        MAG_MAN(z) = MAG_MAN(x);
+    }
+}
+
 void
 arb_mul_2exp_si(arb_t y, const arb_t x, slong e)
 {
     arf_mul_2exp_si(arb_midref(y), arb_midref(x), e);
-    mag_mul_2exp_si(arb_radref(y), arb_radref(x), e);
+    _mag_mul_2exp_si(arb_radref(y), arb_radref(x), e);
 }
 

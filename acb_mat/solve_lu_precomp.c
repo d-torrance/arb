@@ -46,9 +46,8 @@ acb_mat_solve_lu_precomp(acb_mat_t X, const slong * perm,
         }
     }
 
-    /* todo: solve_tril and solve_triu have some overhead; should be
-       able to eliminate the basecase code below */
-    if (n >= 8 && m >= 8)
+    /* solve_tril and solve_triu have some overhead */
+    if (n >= 4)
     {
         acb_mat_solve_tril(X, A, X, 1, prec);
         acb_mat_solve_triu(X, A, X, 0, prec);

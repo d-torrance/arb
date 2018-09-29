@@ -319,22 +319,7 @@ mag_inv_lower(mag_t res, const mag_t x)
     mag_div_lower(res, t, x);
 }
 
-MAG_INLINE void
-mag_mul_2exp_si(mag_t z, const mag_t x, slong y)
-{
-    if (mag_is_special(x))
-    {
-        mag_set(z, x);
-    }
-    else
-    {
-        if (y >= ADD2_FAST_MIN && y <= ADD2_FAST_MAX)
-            _fmpz_add_fast(MAG_EXPREF(z), MAG_EXPREF(x), y);
-        else
-            fmpz_add_si(MAG_EXPREF(z), MAG_EXPREF(x), y);
-        MAG_MAN(z) = MAG_MAN(x);
-    }
-}
+void mag_mul_2exp_si(mag_t z, const mag_t x, slong y);
 
 MAG_INLINE void
 mag_mul_2exp_fmpz(mag_t z, const mag_t x, const fmpz_t y)
@@ -673,12 +658,7 @@ void mag_set_ui(mag_t z, ulong x);
 void mag_set_ui_lower(mag_t z, ulong x);
 
 /* TODO: test functions below */
-MAG_INLINE void
-mag_set_ui_2exp_si(mag_t z, ulong v, slong e)
-{
-    mag_set_ui(z, v);
-    mag_mul_2exp_si(z, z, e);
-}
+void mag_set_ui_2exp_si(mag_t z, ulong v, slong e);
 
 MAG_INLINE void
 mag_set_fmpz(mag_t z, const fmpz_t x)
