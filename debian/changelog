@@ -1,3 +1,9 @@
+flint-arb (1:2.15.0-1) UNRELEASED; urgency=medium
+
+  * New upstream release.
+
+ -- Julien Puydt <jpuydt@debian.org>  Sat, 29 Sep 2018 10:27:08 +0200
+
 flint-arb (1:2.14.0-4) unstable; urgency=medium
 
   * Team upload.
