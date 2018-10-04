@@ -1,9 +1,9 @@
-flint-arb (1:2.15.0-1) UNRELEASED; urgency=medium
+flint-arb (1:2.15.0-1) experimental; urgency=medium
 
   * New upstream release.
   * Drop all upstreamed patches.
 
- -- Julien Puydt <jpuydt@debian.org>  Sat, 29 Sep 2018 10:27:08 +0200
+ -- Julien Puydt <jpuydt@debian.org>  Thu, 04 Oct 2018 22:14:39 +0200
 
 flint-arb (1:2.14.0-4) unstable; urgency=medium
 
