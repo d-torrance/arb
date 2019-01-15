@@ -1,3 +1,9 @@
+flint-arb (1:2.16.0-2) unstable; urgency=medium
+
+  * Team upload to unstable.
+
+ -- Tobias Hansen <thansen@debian.org>  Tue, 15 Jan 2019 13:41:05 +0100
+
 flint-arb (1:2.16.0-1) experimental; urgency=medium
 
   * New upstream release.
