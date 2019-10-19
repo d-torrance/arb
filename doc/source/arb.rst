@@ -275,6 +275,57 @@ The *arb_print...* functions print to standard output, while
     enclose *x*.
     See :func:`arb_get_str` for details.
 
+.. function:: char * arb_dump_str(const arb_t x)
+
+    Returns a serialized representation of *x* as a null-terminated
+    ASCII string that can be read by :func:`arb_load_str`. The format consists
+    of four hexadecimal integers representing the midpoint mantissa,
+    midpoint exponent, radius mantissa and radius exponent (with special
+    values to indicate zero, infinity and NaN values),
+    separated by single spaces. The returned string needs to be deallocated
+    with *flint_free*.
+
+.. function:: int arb_load_str(arb_t x, const char * str)
+
+    Sets *x* to the serialized representation given in *str*. Returns a
+    nonzero value if *str* is not formatted correctly (see :func:`arb_dump_str`).
+
+.. function:: int arb_dump_file(FILE * stream, const arb_t x)
+
+    Writes a serialized ASCII representation of *x* to *stream* in a form that
+    can be read by :func:`arb_load_file`. Returns a nonzero value if the data
+    could not be written.
+
+.. function:: int arb_load_file(arb_t x, FILE * stream)
+
+    Reads *x* from a serialized ASCII representation in *stream*. Returns a
+    nonzero value if the data is not
+    formatted correctly or the read failed. Note that the data is assumed to be
+    delimited by a whitespace or end-of-file, i.e., when writing multiple
+    values with :func:`arb_dump_file` make sure to insert a whitespace to
+    separate consecutive values.
+
+    It is possible to serialize and deserialize a vector as follows
+    (warning: without error handling):
+
+    .. code-block:: c
+
+        fp = fopen("data.txt", "w");
+        for (i = 0; i < n; i++)
+        {
+            arb_dump_file(fp, vec + i);
+            fprintf(fp, "\n");    // or any whitespace character
+        }
+        fclose(fp);
+
+        fp = fopen("data.txt", "r");
+        for (i = 0; i < n; i++)
+        {
+            arb_load_file(vec + i, fp);
+        }
+        fclose(fp);
+
+
 Random number generation
 -------------------------------------------------------------------------------
 
@@ -444,6 +495,11 @@ Radius and interval operations
     Returns the effective relative accuracy of *x* measured in bits,
     equal to the negative of the return value from :func:`arb_rel_error_bits`.
 
+.. function:: slong arb_rel_one_accuracy_bits(const arb_t x)
+
+    Given a ball with midpoint *m* and radius *r*, returns an approximation of
+    the relative accuracy of `[\max(1,|m|) \pm r]` measured in bits.
+
 .. function:: slong arb_bits(const arb_t x)
 
     Returns the number of bits needed to represent the absolute value
@@ -599,7 +655,7 @@ Comparisons
     Returns nonzero iff the given number (or ball) *y* is contained in
     the interval represented by *x*.
 
-    If *x* is contains NaN, this function always returns nonzero (as it
+    If *x* contains NaN, this function always returns nonzero (as it
     could represent anything, and in particular could represent all
     the points included in *y*).
     If *y* contains NaN and *x* does not, it always returns zero.
@@ -665,6 +721,12 @@ Arithmetic
 
     Sets *y* to the sign function of *x*. The result is `[0 \pm 1]` if
     *x* contains both zero and nonzero numbers.
+
+.. function:: int arb_sgn_nonzero(const arb_t x)
+
+    Returns 1 if *x* is strictly positive, -1 if *x* is strictly negative,
+    and 0 if *x* is zero or a ball containing zero so that its sign
+    is not determined.
 
 .. function:: void arb_min(arb_t z, const arb_t x, const arb_t y, slong prec)
 
