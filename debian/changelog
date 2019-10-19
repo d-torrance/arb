@@ -1,10 +1,10 @@
-flint-arb (1:2.17.0-1) UNRELEASED; urgency=medium
+flint-arb (1:2.17.0-1) unstable; urgency=medium
 
   * New upstream release.
   * Drop d/compat and swith to debhelper-compat 12.
   * Bump std-vers to 4.4.1.
 
- -- Julien Puydt <jpuydt@debian.org>  Sat, 19 Oct 2019 17:37:33 +0200
+ -- Julien Puydt <jpuydt@debian.org>  Sat, 19 Oct 2019 22:07:04 +0200
 
 flint-arb (1:2.16.0-2) unstable; urgency=medium
 
