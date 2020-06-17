@@ -1,7 +1,7 @@
 Source: flint-arb
 Section: math
 Priority: optional
-Maintainer: Debian Science Maintainers <debian-science-maintainers@lists.alioth.debian.org>
+Maintainer: Debian Science Maintainers <debian-science-maintainers@alioth-lists.debian.net>
 Uploaders: Julien Puydt <jpuydt@debian.org>
 Homepage: https://github.com/fredrik-johansson/arb
 Build-Depends: debhelper-compat (= 12), libflint-dev (>= 2.5.2-17), libgmp-dev, libmpfr-dev
