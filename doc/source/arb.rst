@@ -419,12 +419,12 @@ Radius and interval operations
     Sets *u* to the lower bound for the absolute value of *x*,
     rounded down to *prec* bits. If *x* contains NaN, the result is NaN.
 
-.. function:: void arb_get_ubound_arf(arf_t u, const arb_t x, long prec)
+.. function:: void arb_get_ubound_arf(arf_t u, const arb_t x, slong prec)
 
     Sets *u* to the upper bound for the value of *x*,
     rounded up to *prec* bits. If *x* contains NaN, the result is NaN.
 
-.. function:: void arb_get_lbound_arf(arf_t u, const arb_t x, long prec)
+.. function:: void arb_get_lbound_arf(arf_t u, const arb_t x, slong prec)
 
     Sets *u* to the lower bound for the value of *x*,
     rounded down to *prec* bits. If *x* contains NaN, the result is NaN.
@@ -677,6 +677,11 @@ Comparisons
     Returns nonzero iff there is any point *p* in the interval represented
     by *x* satisfying, respectively, `p = 0`, `p < 0`, `p \le 0`, `p > 0`, `p \ge 0`.
     If *x* contains NaN, returns nonzero.
+
+.. function:: int arb_contains_interior(const arb_t x, const arb_t y)
+
+    Tests if *y* is contained in the interior of *x*; that is, contained
+    in *x* and not touching either endpoint.
 
 .. function:: int arb_eq(const arb_t x, const arb_t y)
 

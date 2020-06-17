@@ -308,6 +308,16 @@ Precision and comparisons
     Returns nonzero iff the complex interval represented by *x* contains
     an integer.
 
+.. function:: int acb_contains_interior(const acb_t x, const acb_t y)
+
+    Tests if *y* is contained in the interior of *x*.
+    This predicate always evaluates to false if *x* and *y* are both
+    real-valued, since an imaginary part of 0 is not considered contained in
+    the interior of the point interval 0. More generally, the same
+    problem occurs for intervals with an exact real or imaginary part.
+    Such intervals must be handled specially by the user where a different
+    interpretation is intended.
+
 .. function:: slong acb_rel_error_bits(const acb_t x)
 
     Returns the effective relative error of *x* measured in bits.
@@ -941,7 +951,7 @@ Gamma function
     is computed from `S'(z)` to get a continuous change
     when `z` is non-real and `n` spans more than one possible integer value.
 
-.. function:: void acb_polygamma(acb_t z, const acb_t s, const acb_t z, slong prec)
+.. function:: void acb_polygamma(acb_t res, const acb_t s, const acb_t z, slong prec)
 
     Sets *res* to the value of the generalized polygamma function `\psi(s,z)`.
 
@@ -1038,6 +1048,16 @@ See :ref:`algorithms_agm` for implementation details.
     Sets the coefficients in the array *m* to the power series expansion of the
     arithmetic-geometric mean at the point *z* truncated to length *len*, i.e.
     `M(z+x) \in \mathbb{C}[[x]]`.
+
+.. function:: void acb_agm(acb_t m, const acb_t x, const acb_t y, slong prec)
+
+    Sets *m* to the arithmetic-geometric mean of *x* and *y*. The square
+    roots in the AGM iteration are chosen so as to form the "optimal"
+    AGM sequence. This gives a well-defined function of *x* and *y* except
+    when `x / y` is a negative real number, in which case there are two
+    optimal AGM sequences. In that case, an arbitrary but consistent
+    choice is made (if a decision cannot be made due to inexact arithmetic,
+    the union of both choices is returned).
 
 Other special functions
 -------------------------------------------------------------------------------

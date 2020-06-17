@@ -18,7 +18,7 @@ exact and therefore do not require separate *lower* versions.
 
 A common mistake is to forget computing a lower bound for the argument
 of a decreasing function that is meant to be bounded from above,
-or vice versa. For example, to compute and upper bound for `(x+1)/(y+1)`,
+or vice versa. For example, to compute an upper bound for `(x+1)/(y+1)`,
 the parameter *x* should initially be an upper bound while *y* should be
 a lower bound, and one should do::
 
@@ -221,24 +221,24 @@ Input and output
 
     Prints *x* to the stream *file*.
 
-.. function:: char* mag_dump_str(const mag_t x)
+.. function:: char * mag_dump_str(const mag_t x)
 
     Allocates a string and writes a binary representation of *x* to it that can
     be read by :func:`mag_load_str`. The returned string needs to be
     deallocated with *flint_free*.
 
-.. function:: int mag_load_str(mag_t x, const char* str)
+.. function:: int mag_load_str(mag_t x, const char * str)
 
     Parses *str* into *x*. Returns a nonzero value if *str* is not formatted
     correctly.
 
-.. function:: int mag_dump_file(FILE* stream, const mag_t x)
+.. function:: int mag_dump_file(FILE * stream, const mag_t x)
 
     Writes a binary representation of *x* to *stream* that can be read by
     :func:`mag_load_file`. Returns a nonzero value if the data could not be
     written.
 
-.. function:: int mag_load_file(mag_t x, FILE* stream)
+.. function:: int mag_load_file(mag_t x, FILE * stream)
 
     Reads *x* from *stream*. Returns a nonzero value if the data is not
     formatted correctly or the read failed. Note that the data is assumed to be
