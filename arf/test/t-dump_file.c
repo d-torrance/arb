@@ -22,6 +22,9 @@ int main()
     fflush(stdout);
     flint_randinit(state);
 
+/* assume tmpfile() is broken on windows */
+#if !defined(_MSC_VER)
+
     /* just test no crashing... */
     for (iter = 0; iter < 10000 * arb_test_multiplier(); iter++)
     {
@@ -46,6 +49,7 @@ int main()
     {
         arf_t x, y, z;
         int conversion_error;
+        FILE* tmp;
 
         arf_init(x);
         arf_init(y);
@@ -55,7 +59,7 @@ int main()
         arf_randtest_special(y, state, 1 + n_randint(state, 1000), 1 + n_randint(state, 100));
         arf_randtest_special(z, state, 1 + n_randint(state, 1000), 1 + n_randint(state, 100));
 
-        FILE* tmp = tmpfile();
+        tmp = tmpfile();
         arf_dump_file(tmp, x);
         fputc(' ', tmp);
         arf_dump_file(tmp, y);
@@ -85,6 +89,8 @@ int main()
         arf_clear(y);
         arf_clear(z);
     }
+
+#endif
 
     flint_randclear(state);
     flint_cleanup();

@@ -215,6 +215,13 @@ acb_contains(const acb_t x, const acb_t y)
             arb_contains(acb_imagref(x), acb_imagref(y));
 }
 
+ACB_INLINE int
+acb_contains_interior(const acb_t x, const acb_t y)
+{
+    return arb_contains_interior(acb_realref(x), acb_realref(y)) &&
+            arb_contains_interior(acb_imagref(x), acb_imagref(y));
+}
+
 ACB_INLINE void
 acb_set_ui(acb_t z, ulong c)
 {
@@ -773,6 +780,7 @@ void acb_polylog_si(acb_t w, slong s, const acb_t z, slong prec);
 
 void acb_agm1(acb_t m, const acb_t z, slong prec);
 void acb_agm1_cpx(acb_ptr m, const acb_t z, slong len, slong prec);
+void acb_agm(acb_t res, const acb_t a, const acb_t b, slong prec);
 
 #define ACB_LAMBERTW_LEFT 2
 #define ACB_LAMBERTW_MIDDLE 4
@@ -988,7 +996,7 @@ acb_printd(const acb_t z, slong digits)
     acb_fprintd(stdout, z, digits);
 }
 
-void acb_fprintn(FILE * fp, const acb_t z, long digits, ulong flags);
+void acb_fprintn(FILE * fp, const acb_t z, slong digits, ulong flags);
 
 ACB_INLINE void
 acb_printn(const acb_t x, slong digits, ulong flags)
