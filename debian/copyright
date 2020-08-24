@@ -7,7 +7,7 @@ Files: *
 Copyright: 2011-2018 Fredrik Johansson
 License: GPL-2+
 
-Files: acb_mat/transpose.c acb_mat/ne.c acb_mat/set_arb_mat.c acb_mat/eq.c acb_mat/set_round_arb_mat.c acb_mat/set_round_fmpz_mat.c acb_mat/transpose.c arb_mat/ne.c acb_mat/eq.c arb_mat/set_round_fmpz_mat.c arb_mat/transpose.c arb_mat/eq.c
+Files: acb_mat/set_arb_mat.c acb_mat/set_round_arb_mat.c acb_mat/set_round_fmpz_mat.c acb_mat/transpose.c arb_mat/ne.c arb_mat/set_round_fmpz_mat.c arb_mat/transpose.c arb_mat/eq.c
 Copyright: 2012-2015 Tommy Hofmann
 License: GPL-2+
 
