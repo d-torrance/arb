@@ -1,0 +1,9 @@
+Document: libflint-arb-doc
+Title: FLINT-ARB Manual
+Author: FLINT-ARB Authors
+Abstract: Manual for the Fast Library for Integer Number Theory (FLINT) - ARithmetic Balls (ARB) extension
+Section: Science/Mathematics
+
+Format: html
+Index: /usr/share/doc/libflint-arb-dev/html/index.html
+Files: /usr/share/doc/libflint-arb-dev/html/
