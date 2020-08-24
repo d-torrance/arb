@@ -100,7 +100,7 @@ flint-arb (2.13.0-1) unstable; urgency=medium
   * New upstream release.
   * Refresh packaging:
     - Bump std-ver to 4.1.4.
-    - Use my debian.org mail address. 
+    - Use my debian.org mail address.
 
  -- Tobias Hansen <thansen@debian.org>  Tue, 26 Jun 2018 11:04:28 +0200
 
