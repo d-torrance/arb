@@ -42,7 +42,7 @@ Copyright: 2019 D.H.J Polymath
 	   2019 Fredrik Johansson
 License: LGPL-2.1+
 
-Files: arb/dump_file.c arb/dump_str.c arb/test/t-dump_file.c arb/test/t-dump_str.c arb/load_str.c arb/load_file.c arf/load.c arf/dump_file.c arf/dump_str.c arf/test/t-dump_file.c arf/test/t-dum_str.c mag/load.c mag/dump_file.c mag/dump_src.c mag/test/t-dump_file.c mag/test/t-dump_str.c
+Files: arb/dump_file.c arb/dump_str.c arb/test/t-dump_file.c arb/test/t-dump_str.c arb/load_str.c arb/load_file.c arf/load.c arf/dump_file.c arf/dump_str.c arf/test/t-dump_file.c arf/test/t-dump_str.c mag/load.c mag/dump_file.c mag/dump_str.c mag/test/t-dump_file.c mag/test/t-dump_str.c
 Copyright: 2019 Julian Rüth
 License: LGPL-2.1+
 
