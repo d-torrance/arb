@@ -1,9 +1,9 @@
-flint-arb (1:2.18.1-3) UNRELEASED; urgency=medium
+flint-arb (1:2.18.1-3) unstable; urgency=medium
 
   * Change license to LGPL-2.1+ following upstream,
    and update d/copyright.
 
- -- Julien Puydt <jpuydt@debian.org>  Sun, 25 Oct 2020 06:41:03 +0100
+ -- Julien Puydt <jpuydt@debian.org>  Sun, 25 Oct 2020 10:31:16 +0100
 
 flint-arb (1:2.18.1-2) unstable; urgency=medium
 
