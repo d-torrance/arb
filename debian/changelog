@@ -1,6 +1,7 @@
 flint-arb (1:2.19.0-1) UNRELEASED; urgency=medium
 
   * New upstream release.
+  * Bump std-vers to 4.5.1.
 
  -- Julien Puydt <jpuydt@debian.org>  Tue, 08 Dec 2020 09:01:21 +0100
 
