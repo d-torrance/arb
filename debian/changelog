@@ -1,11 +1,11 @@
-flint-arb (1:2.20.0-1) UNRELEASED; urgency=medium
+flint-arb (1:2.20.0-1) unstable; urgency=medium
 
   * Fix d/watch.
   * Bump std-vers to 4.6.0.
   * New upstream release.
   * Rework doc installation (Closes: #990664).
 
- -- Julien Puydt <jpuydt@debian.org>  Thu, 26 Aug 2021 12:28:46 +0200
+ -- Julien Puydt <jpuydt@debian.org>  Thu, 26 Aug 2021 13:10:05 +0200
 
 flint-arb (1:2.19.0-1) unstable; urgency=medium
 
