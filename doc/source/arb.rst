@@ -156,15 +156,18 @@ Assignment and rounding
 
 .. function:: void arb_set_round_fmpz(arb_t y, const fmpz_t x, slong prec)
 
-    Sets *y* to the value of *x*, rounded to *prec* bits.
+    Sets *y* to the value of *x*, rounded to *prec* bits in the direction
+    towards zero.
 
 .. function:: void arb_set_round_fmpz_2exp(arb_t y, const fmpz_t x, const fmpz_t e, slong prec)
 
-    Sets *y* to `x \cdot 2^e`, rounded to *prec* bits.
+    Sets *y* to `x \cdot 2^e`, rounded to *prec* bits in the direction
+    towards zero.
 
 .. function:: void arb_set_fmpq(arb_t y, const fmpq_t x, slong prec)
 
-    Sets *y* to the rational number *x*, rounded to *prec* bits.
+    Sets *y* to the rational number *x*, rounded to *prec* bits in the direction
+    towards zero.
 
 .. function:: int arb_set_str(arb_t res, const char * inp, slong prec)
 
@@ -199,8 +202,12 @@ Assignment and rounding
     digits may be printed.
 
     If *ARB_STR_NO_RADIUS* is added to *flags*, the radius is not
-    included in the output if at least 1 digit of the midpoint
-    can be printed.
+    included in the output. Unless *ARB_STR_MORE* is set, the output is
+    rounded so that the midpoint is correct to 1 ulp. As a special case,
+    if there are no significant digits after rounding, the result will
+    be shown as ``0e+n``, meaning that the result is between
+    ``-1e+n`` and ``1e+n`` (following the contract that the output is
+    correct to within one unit in the only shown digit).
 
     By adding a multiple *m* of *ARB_STR_CONDENSE* to *flags*, strings
     of more than three times *m* consecutive digits are condensed, only
@@ -362,6 +369,12 @@ Random number generation
     or if the exponent of the midpoint or radius is so large or small
     that representing the endpoints as exact rational numbers would
     cause overflows.
+
+.. function:: void arb_urandom(arb_t x, flint_rand_t state, slong prec, arf_rnd_t rnd)
+
+    Sets *x* to a uniformly distributed random number in the interval
+    `[0, 1]`. The method uses rounding from integers to floats, hence the
+    radius might not be `0`.
 
 Radius and interval operations
 -------------------------------------------------------------------------------
@@ -853,10 +866,8 @@ Dot product
 -------------------------------------------------------------------------------
 
 .. function:: void arb_dot_precise(arb_t res, const arb_t s, int subtract, arb_srcptr x, slong xstep, arb_srcptr y, slong ystep, slong len, slong prec)
-
-.. function:: void arb_dot_simple(arb_t res, const arb_t s, int subtract, arb_srcptr x, slong xstep, arb_srcptr y, slong ystep, slong len, slong prec)
-
-.. function:: void arb_dot(arb_t res, const arb_t s, int subtract, arb_srcptr x, slong xstep, arb_srcptr y, slong ystep, slong len, slong prec)
+              void arb_dot_simple(arb_t res, const arb_t s, int subtract, arb_srcptr x, slong xstep, arb_srcptr y, slong ystep, slong len, slong prec)
+              void arb_dot(arb_t res, const arb_t s, int subtract, arb_srcptr x, slong xstep, arb_srcptr y, slong ystep, slong len, slong prec)
 
     Computes the dot product of the vectors *x* and *y*, setting
     *res* to `s + (-1)^{subtract} \sum_{i=0}^{len-1} x_i y_i`.
@@ -894,6 +905,18 @@ Dot product
     Computes an approximate dot product *without error bounds*.
     The radii of the inputs are ignored (only the midpoints are read)
     and only the midpoint of the output is written.
+
+.. function:: void arb_dot_ui(arb_t res, const arb_t initial, int subtract, arb_srcptr x, slong xstep, const ulong * y, slong ystep, slong len, slong prec)
+              void arb_dot_si(arb_t res, const arb_t initial, int subtract, arb_srcptr x, slong xstep, const slong * y, slong ystep, slong len, slong prec)
+              void arb_dot_uiui(arb_t res, const arb_t initial, int subtract, arb_srcptr x, slong xstep, const ulong * y, slong ystep, slong len, slong prec)
+              void arb_dot_siui(arb_t res, const arb_t initial, int subtract, arb_srcptr x, slong xstep, const ulong * y, slong ystep, slong len, slong prec)
+              void arb_dot_fmpz(arb_t res, const arb_t initial, int subtract, arb_srcptr x, slong xstep, const fmpz * y, slong ystep, slong len, slong prec)
+
+    Equivalent to :func:`arb_dot`, but with integers in the array *y*.
+    The *uiui* and *siui* versions take an array of double-limb integers
+    as input; the *siui* version assumes that these represent signed
+    integers in two's complement form.
+
 
 Powers and roots
 -------------------------------------------------------------------------------
