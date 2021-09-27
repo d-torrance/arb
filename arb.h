@@ -27,9 +27,9 @@ extern "C" {
 #endif
 
 #define __ARB_VERSION 2
-#define __ARB_VERSION_MINOR 20
+#define __ARB_VERSION_MINOR 21
 #define __ARB_VERSION_PATCHLEVEL 0
-#define ARB_VERSION "2.20.0"
+#define ARB_VERSION "2.21.0"
 #define __ARB_RELEASE (__ARB_VERSION * 10000 + \
                          __ARB_VERSION_MINOR * 100 + \
                          __ARB_VERSION_PATCHLEVEL)
@@ -425,6 +425,10 @@ void arb_submul_si(arb_t z, const arb_t x, slong y, slong prec);
 void arb_submul_ui(arb_t z, const arb_t x, ulong y, slong prec);
 void arb_submul_fmpz(arb_t z, const arb_t x, const fmpz_t y, slong prec);
 
+void arb_fma(arb_t res, const arb_t x, const arb_t y, const arb_t z, slong prec);
+void arb_fma_arf(arb_t res, const arb_t x, const arf_t y, const arb_t z, slong prec);
+void arb_fma_ui(arb_t res, const arb_t x, ulong y, const arb_t z, slong prec);
+
 void arb_dot_simple(arb_t res, const arb_t initial, int subtract,
     arb_srcptr x, slong xstep, arb_srcptr y, slong ystep, slong len, slong prec);
 void arb_dot_precise(arb_t res, const arb_t initial, int subtract,
@@ -563,15 +567,9 @@ void arb_digamma(arb_t y, const arb_t x, slong prec);
 void arb_zeta(arb_t z, const arb_t s, slong prec);
 void arb_hurwitz_zeta(arb_t z, const arb_t s, const arb_t a, slong prec);
 
-void arb_rising_ui_bs(arb_t y, const arb_t x, ulong n, slong prec);
-void arb_rising_ui_rs(arb_t y, const arb_t x, ulong n, ulong m, slong prec);
-void arb_rising_ui_rec(arb_t y, const arb_t x, ulong n, slong prec);
 void arb_rising_ui(arb_t z, const arb_t x, ulong n, slong prec);
 void arb_rising_fmpq_ui(arb_t y, const fmpq_t x, ulong n, slong prec);
 void arb_rising(arb_t z, const arb_t x, const arb_t n, slong prec);
-
-void arb_rising2_ui_rs(arb_t u, arb_t v, const arb_t x, ulong n, ulong m, slong prec);
-void arb_rising2_ui_bs(arb_t u, arb_t v, const arb_t x, ulong n, slong prec);
 void arb_rising2_ui(arb_t u, arb_t v, const arb_t x, ulong n, slong prec);
 
 void arb_log_ui_from_prev(arb_t s, ulong k, arb_t log_prev, ulong prev, slong prec);
