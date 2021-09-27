@@ -1,3 +1,9 @@
+flint-arb (1:2.21.0-1) UNRELEASED; urgency=medium
+
+  * New upstream release.
+
+ -- Julien Puydt <jpuydt@debian.org>  Mon, 27 Sep 2021 08:15:45 +0200
+
 flint-arb (1:2.20.0-1) unstable; urgency=medium
 
   * Fix d/watch.
