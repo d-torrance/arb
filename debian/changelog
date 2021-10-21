@@ -1,6 +1,7 @@
 flint-arb (1:2.21.1-1) UNRELEASED; urgency=medium
 
   * New upstream release (closes: #995185).
+  * Refresh patch.
 
  -- Julien Puydt <jpuydt@debian.org>  Thu, 21 Oct 2021 09:14:59 +0200
 

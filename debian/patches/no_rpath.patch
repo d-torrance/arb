@@ -4,7 +4,7 @@ Forwarded: https://github.com/fredrik-johansson/arb/issues/232
 
 --- flint-arb.orig/configure
 +++ flint-arb/configure
-@@ -411,7 +411,6 @@
+@@ -416,7 +416,6 @@
  	 EXTRA_SHARED_FLAGS="-Wl,-soname,libarb.so.$ARB_MAJOR"
  	 ARB_SOLIB=1;;
     esac
