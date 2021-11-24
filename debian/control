@@ -34,6 +34,7 @@ Section: libdevel
 Architecture: any
 Multi-Arch: same
 Depends: libflint-arb2 (= ${binary:Version}), libflint-dev, ${misc:Depends}
+Suggest: libflint-arb-doc
 Description: C library for arbitrary-precision ball arithmetic, development files
  FLINT-ARB is a C library for high-performance arbitrary-precision
  floating-point ball (mid-rad interval) arithmetic. It supports complex
