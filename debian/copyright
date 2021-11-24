@@ -39,7 +39,7 @@ License: LGPL-2.1+
 
 Files: acb_dirichlet/hardy_z_zero.c acb_dirichlet/platt_local_hardy_z_zeros.c
 Copyright: 2019 D.H.J Polymath
-	   2019 Fredrik Johansson
+           2019 Fredrik Johansson
 License: LGPL-2.1+
 
 Files: arb/dump_file.c arb/dump_str.c arb/test/t-dump_file.c arb/test/t-dump_str.c arb/load_str.c arb/load_file.c arf/load.c arf/dump_file.c arf/dump_str.c arf/test/t-dump_file.c arf/test/t-dump_str.c mag/load.c mag/dump_file.c mag/dump_str.c mag/test/t-dump_file.c mag/test/t-dump_str.c
