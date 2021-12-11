@@ -13,8 +13,8 @@ Build-Depends: debhelper-compat (= 13),
                sphinx
 Standards-Version: 4.6.0
 Rules-Requires-Root: no
-Vcs-Browser: https://salsa.debian.org/science-team/flint-arb
-Vcs-Git: https://salsa.debian.org/science-team/flint-arb.git
+Vcs-Browser: https://salsa.debian.org/math-team/flint-arb
+Vcs-Git: https://salsa.debian.org/math-team/flint-arb.git
 
 Package: libflint-arb2
 Section: libs

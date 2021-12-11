@@ -4,7 +4,7 @@ flint-arb (1:2.21.1-2) UNRELEASED; urgency=medium
   * Make -dev suggest -doc (thanks John Scott).
   * Add upstream/metadata.
 
- -- Julien Puydt <jpuydt@debian.org>  Wed, 24 Nov 2021 15:49:06 +0100
+ -- Julien Puydt <jpuydt@debian.org>  Sat, 11 Dec 2021 18:59:03 +0100
 
 flint-arb (1:2.21.1-1) unstable; urgency=medium
 
