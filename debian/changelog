@@ -1,6 +1,7 @@
 flint-arb (1:2.22.0-1) UNRELEASED; urgency=medium
 
   * New upstream release.
+  * Fix upstream metadata file
 
  -- Julien Puydt <jpuydt@debian.org>  Mon, 17 Jan 2022 16:03:33 +0100
 
