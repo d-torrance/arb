@@ -1,3 +1,9 @@
+flint-arb (1:2.22.0-1) UNRELEASED; urgency=medium
+
+  * New upstream release.
+
+ -- Julien Puydt <jpuydt@debian.org>  Mon, 17 Jan 2022 16:03:33 +0100
+
 flint-arb (1:2.21.1-2) unstable; urgency=medium
 
   * Move the package to the Math Team.
