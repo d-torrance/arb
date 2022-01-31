@@ -1,3 +1,9 @@
+flint-arb (1:2.22.1-1) unstable; urgency=medium
+
+  * New upstream release (dropping upstreamed patch).
+
+ -- Julien Puydt <jpuydt@debian.org>  Mon, 31 Jan 2022 09:20:50 +0100
+
 flint-arb (1:2.22.0-2) unstable; urgency=medium
 
   * Add patch to fix FTBFS on many architectures.
