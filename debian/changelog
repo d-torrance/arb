@@ -1,9 +1,9 @@
-flint-arb (1:2.22.1-3) UNRELEASED; urgency=medium
+flint-arb (1:2.22.1-3) unstable; urgency=medium
 
   * Add patch to be compatible with the future flint 2.9.0.
   * Bump standards-version to 4.6.1.
 
- -- Julien Puydt <jpuydt@debian.org>  Thu, 19 May 2022 11:26:23 +0200
+ -- Julien Puydt <jpuydt@debian.org>  Thu, 19 May 2022 11:56:44 +0200
 
 flint-arb (1:2.22.1-2) unstable; urgency=medium
 
