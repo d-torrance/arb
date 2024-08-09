@@ -10,7 +10,7 @@ Build-Depends: debhelper-compat (= 11),
                libjs-jquery,
                libjs-underscore,
                libmpfr-dev,
-               sphinx
+               python3-sphinx
 Standards-Version: 4.5.1
 Rules-Requires-Root: no
 Vcs-Browser: https://salsa.debian.org/science-team/flint-arb
