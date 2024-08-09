@@ -198,6 +198,17 @@ with generic functions. This code should be considered experimental.
    arb_calc.rst
    acb_calc.rst
 
+Wrappers
+::::::::::::::::::::::::::::::::::::
+
+Floating-point wrappers for Arb functions.
+
+.. toctree::
+   :maxdepth: 2
+
+   arb_fpwrap.rst
+
+
 Extra utility modules
 ::::::::::::::::::::::::::::::::::::
 
@@ -206,6 +217,7 @@ Mainly for internal use.
 .. toctree::
    :maxdepth: 1
 
+   double_interval.rst
    fmpz_extras.rst
    bool_mat.rst
    dlog.rst

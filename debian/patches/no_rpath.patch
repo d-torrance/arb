@@ -2,9 +2,9 @@ Description: remove the code setting rpath
 Author: Julien Puydt
 Forwarded: https://github.com/fredrik-johansson/arb/issues/232
 
---- a/configure
-+++ b/configure
-@@ -438,7 +438,6 @@
+--- flint-arb.orig/configure
++++ flint-arb/configure
+@@ -416,7 +416,6 @@
  	 EXTRA_SHARED_FLAGS="-Wl,-soname,libarb.so.$ARB_MAJOR"
  	 ARB_SOLIB=1;;
     esac

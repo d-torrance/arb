@@ -12,6 +12,9 @@ https://github.com/fredrik-johansson/arb/releases
 Old versions of the documentation
 -------------------------------------------------------------------------------
 
+* http://arblib.org/arb-2.22.0.pdf
+* http://arblib.org/arb-2.21.0.pdf
+* http://arblib.org/arb-2.20.0.pdf
 * http://arblib.org/arb-2.19.0.pdf
 * http://arblib.org/arb-2.18.1.pdf
 * http://arblib.org/arb-2.18.0.pdf
@@ -32,6 +35,102 @@ Old versions of the documentation
 * http://arblib.org/arb-2.5.0.pdf
 * http://arblib.org/arb-2.4.0.pdf
 * http://arblib.org/arb-2.3.0.pdf
+
+2022-01-25 -- version 2.22.1
+-------------------------------------------------------------------------------
+
+* Fixed bugs causing some hypergeometric functions hang or crash for
+  some input on various non-x86 architectures.
+* Fixed a minor bug in acb_hypgeom_m (NaN result sometimes only set the
+  real part to NaN).
+
+2022-01-15 -- version 2.22.0
+-------------------------------------------------------------------------------
+
+* Special functions
+
+  * Use numerical integration in some cases to compute the hypergeometric
+    functions 0F1, 1F1, U, 2F1, incomplete gamma and beta, modified Bessel, etc.
+    with real parameters and argument, improving performance and
+    accuracy when the parameters are large.
+  * Much faster computation of Bernoulli numbers using hybrid numerical-modular
+    algorithm (modular code adapted from bernmm by David Harvey).
+  * Faster computation of Euler numbers using hybrid algorithm; added
+    arb_fmpz_euler_number_ui.
+  * Added inverse error function (arb_hypgeom_erfinv, arb_hypgeom_erfcinv).
+  * New (faster, more accurate) implementations of real error functions
+    (arb_hypgeom_erf, arb_hypgeom_erfc) and trigonometric integrals
+    (arb_hypgeom_si, arb_hypgeom_ci).
+  * Added acb_dirichlet_l_fmpq and acb_dirichlet_l_fmpq_afe:
+    reduced-complexity evaluation of L-functions at rational points.
+  * Added functions for computing primorials (arb_primorial_ui, arb_primorial_nth_ui).
+  * New, highly optimized internal code for real hypergeometric series
+    (arb_hypgeom_sum_fmpq_arb, etc.; currently only used in some functions).
+  * Fix arb_fpwrap_double_hypgeom_2f1 which computed the wrong thing.
+
+* Core arithmetic and functions
+
+  * Faster implementation of arb_ui_pow_ui.
+  * Added arb_fma_si, arb_fma_fmpz.
+  * Added arf_equal_ui, arf_equal_d.
+  * Added arf_get_str.
+  * Use arb-based printing code instead of MPFR in arf_printd and mag_printd
+    so that large exponents work.
+  * Fixed bug in arb_get_str that caused loss of precision
+    when printing more than about 10^6 digits.
+  * Allow negative exponents in mag_pow_fmpz.
+  * Added the double_interval module for fast machine-precision interval
+    arithmetic (experimental, intended for internal use).
+
+2021-10-20 -- version 2.21.1
+-------------------------------------------------------------------------------
+
+* Fixed 32-bit test failures for arb_hypgeom_gamma_fmpq.
+* Added pow function to the fpwrap module.
+* Added missing header file includes.
+* Do not encode the library version in the SONAME on Android (contributed by Andreas Enge).
+
+2021-09-25 -- version 2.21.0
+-------------------------------------------------------------------------------
+
+* Experimental new arb_fpwrap module: accurate floating-point wrappers
+  of Arb mathematical functions (supersedes the external arbcmath.h).
+* Fixed memory leak in arf_load_file (reported by Dave Platt).
+* New and faster gamma function code.
+* Most gamma function internals are now located in the arb_hypgeom and
+  acb_hypgeom modules. The user-facing functions (arb_gamma, etc.) are still
+  available under the old names for compatibility. The internal
+  algorithms for rising factorials (binary splitting, etc.) have been moved
+  without aliases.
+* Added arb_fma, arb_fma_arf, arb_fma_ui (like addmul, but take a separate input and output).
+* Slightly faster internal Bernoulli number generation for small n.
+* Better enclosures for acb_barnes_g at negative reals.
+* Added Graeffe transforms (arb_poly_graeffe_transform, acb_poly_graeffe_transform)
+  (contributed by Matthias Gessinger).
+* Fixed conflict with musl libc (reported by Gonzalo Tornaría).
+* Added acb_add_error_arb (contributed by Albin Ahlbäck).
+
+2021-07-25 -- version 2.20.0
+-------------------------------------------------------------------------------
+
+* Flint 2.8 support.
+* Change arb_get_str with ARB_STR_NO_RADIUS: [+/- 1.20e-15] now prints as 0e-14.
+* Uniformly distributed random number functions arf_urandom, arb_urandom
+  (contributed by Albin Ahlbäck).
+* Use quasilinear algorithm in arb_gamma_fmpq for all small fractions.
+* Added derivative of Weierstrass elliptic function (acb_elliptic_p_prime)
+  (contributed by Daniel Schultz).
+* Added dot products with integer coefficients: arb_dot_fmpz, arb_dot_siui,
+  arb_dot_uiui, arb_dot_si, arb_dot_ui, acb_dot_fmpz, acb_dot_siui,
+  acb_dot_uiui, acb_dot_si, acb_dot_ui.
+* Faster arb_fmpz_poly_evaluate_arb and arb_fmpz_poly_evaluate_acb.
+* Explicitly guarantee that roots are isolated in arb_fmpz_poly_complex_roots
+  (could previously theoretically fail when using the deflation hack).
+* Use GNUInstallDirs in CMakeLists.txt to support standard GNU installation
+  directories (contributed by Michael Orlitzky).
+* Fixed bug for aliased multiplication of window matrices (contributed by
+  David Berghaus).
+* Documentation fixes (contributed by Joel Dahne, Hanno Rein).
 
 2020-12-06 -- version 2.19.0
 -------------------------------------------------------------------------------

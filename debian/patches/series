@@ -1,1 +1,3 @@
 no_rpath.patch
+bug_1007980.patch
+n_gcd_full_removed.patch

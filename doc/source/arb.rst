@@ -156,15 +156,18 @@ Assignment and rounding
 
 .. function:: void arb_set_round_fmpz(arb_t y, const fmpz_t x, slong prec)
 
-    Sets *y* to the value of *x*, rounded to *prec* bits.
+    Sets *y* to the value of *x*, rounded to *prec* bits in the direction
+    towards zero.
 
 .. function:: void arb_set_round_fmpz_2exp(arb_t y, const fmpz_t x, const fmpz_t e, slong prec)
 
-    Sets *y* to `x \cdot 2^e`, rounded to *prec* bits.
+    Sets *y* to `x \cdot 2^e`, rounded to *prec* bits in the direction
+    towards zero.
 
 .. function:: void arb_set_fmpq(arb_t y, const fmpq_t x, slong prec)
 
-    Sets *y* to the rational number *x*, rounded to *prec* bits.
+    Sets *y* to the rational number *x*, rounded to *prec* bits in the direction
+    towards zero.
 
 .. function:: int arb_set_str(arb_t res, const char * inp, slong prec)
 
@@ -199,8 +202,12 @@ Assignment and rounding
     digits may be printed.
 
     If *ARB_STR_NO_RADIUS* is added to *flags*, the radius is not
-    included in the output if at least 1 digit of the midpoint
-    can be printed.
+    included in the output. Unless *ARB_STR_MORE* is set, the output is
+    rounded so that the midpoint is correct to 1 ulp. As a special case,
+    if there are no significant digits after rounding, the result will
+    be shown as ``0e+n``, meaning that the result is between
+    ``-1e+n`` and ``1e+n`` (following the contract that the output is
+    correct to within one unit in the only shown digit).
 
     By adding a multiple *m* of *ARB_STR_CONDENSE* to *flags*, strings
     of more than three times *m* consecutive digits are condensed, only
@@ -362,6 +369,12 @@ Random number generation
     or if the exponent of the midpoint or radius is so large or small
     that representing the endpoints as exact rational numbers would
     cause overflows.
+
+.. function:: void arb_urandom(arb_t x, flint_rand_t state, slong prec, arf_rnd_t rnd)
+
+    Sets *x* to a uniformly distributed random number in the interval
+    `[0, 1]`. The method uses rounding from integers to floats, hence the
+    radius might not be `0`.
 
 Radius and interval operations
 -------------------------------------------------------------------------------
@@ -815,6 +828,15 @@ Arithmetic
     Sets `z = z - x \cdot y`, rounded to prec bits. The precision can be
     *ARF_PREC_EXACT* provided that the result fits in memory.
 
+.. function:: void arb_fma(arb_t res, const arb_t x, const arb_t y, const arb_t z, slong prec)
+              void arb_fma_arf(arb_t res, const arb_t x, const arf_t y, const arb_t z, slong prec)
+              void arb_fma_si(arb_t res, const arb_t x, slong y, const arb_t z, slong prec)
+              void arb_fma_ui(arb_t res, const arb_t x, ulong y, const arb_t z, slong prec)
+              void arb_fma_fmpz(arb_t res, const arb_t x, const fmpz_t y, const arb_t z, slong prec)
+
+    Sets *res* to `x \cdot y + z`. This is equivalent to an *addmul* except
+    that *res* and *z* can be separate variables.
+
 .. function:: void arb_inv(arb_t z, const arb_t x, slong prec)
 
     Sets *z* to `1 / x`.
@@ -853,10 +875,8 @@ Dot product
 -------------------------------------------------------------------------------
 
 .. function:: void arb_dot_precise(arb_t res, const arb_t s, int subtract, arb_srcptr x, slong xstep, arb_srcptr y, slong ystep, slong len, slong prec)
-
-.. function:: void arb_dot_simple(arb_t res, const arb_t s, int subtract, arb_srcptr x, slong xstep, arb_srcptr y, slong ystep, slong len, slong prec)
-
-.. function:: void arb_dot(arb_t res, const arb_t s, int subtract, arb_srcptr x, slong xstep, arb_srcptr y, slong ystep, slong len, slong prec)
+              void arb_dot_simple(arb_t res, const arb_t s, int subtract, arb_srcptr x, slong xstep, arb_srcptr y, slong ystep, slong len, slong prec)
+              void arb_dot(arb_t res, const arb_t s, int subtract, arb_srcptr x, slong xstep, arb_srcptr y, slong ystep, slong len, slong prec)
 
     Computes the dot product of the vectors *x* and *y*, setting
     *res* to `s + (-1)^{subtract} \sum_{i=0}^{len-1} x_i y_i`.
@@ -894,6 +914,18 @@ Dot product
     Computes an approximate dot product *without error bounds*.
     The radii of the inputs are ignored (only the midpoints are read)
     and only the midpoint of the output is written.
+
+.. function:: void arb_dot_ui(arb_t res, const arb_t initial, int subtract, arb_srcptr x, slong xstep, const ulong * y, slong ystep, slong len, slong prec)
+              void arb_dot_si(arb_t res, const arb_t initial, int subtract, arb_srcptr x, slong xstep, const slong * y, slong ystep, slong len, slong prec)
+              void arb_dot_uiui(arb_t res, const arb_t initial, int subtract, arb_srcptr x, slong xstep, const ulong * y, slong ystep, slong len, slong prec)
+              void arb_dot_siui(arb_t res, const arb_t initial, int subtract, arb_srcptr x, slong xstep, const ulong * y, slong ystep, slong len, slong prec)
+              void arb_dot_fmpz(arb_t res, const arb_t initial, int subtract, arb_srcptr x, slong xstep, const fmpz * y, slong ystep, slong len, slong prec)
+
+    Equivalent to :func:`arb_dot`, but with integers in the array *y*.
+    The *uiui* and *siui* versions take an array of double-limb integers
+    as input; the *siui* version assumes that these represent signed
+    integers in two's complement form.
+
 
 Powers and roots
 -------------------------------------------------------------------------------
@@ -1042,7 +1074,7 @@ Exponentials and logarithms
 
 .. function:: void arb_expm1(arb_t z, const arb_t x, slong prec)
 
-    Sets `z = \exp(x)-1`, computed accurately when `x \approx 0`.
+    Sets `z = \exp(x)-1`, using a more accurate method when `x \approx 0`.
 
 .. function:: void arb_exp_invexp(arb_t z, arb_t w, const arb_t x, slong prec)
 
@@ -1288,25 +1320,12 @@ Lambert W function
 Gamma function and factorials
 -------------------------------------------------------------------------------
 
-.. function:: void arb_rising_ui_bs(arb_t z, const arb_t x, ulong n, slong prec)
-
-.. function:: void arb_rising_ui_rs(arb_t z, const arb_t x, ulong n, ulong step, slong prec)
-
-.. function:: void arb_rising_ui_rec(arb_t z, const arb_t x, ulong n, slong prec)
-
 .. function:: void arb_rising_ui(arb_t z, const arb_t x, ulong n, slong prec)
-
-.. function:: void arb_rising(arb_t z, const arb_t x, const arb_t n, slong prec)
+              void arb_rising(arb_t z, const arb_t x, const arb_t n, slong prec)
 
     Computes the rising factorial `z = x (x+1) (x+2) \cdots (x+n-1)`.
-
-    The *bs* version uses binary splitting. The *rs* version uses rectangular
-    splitting. The *rec* version uses either *bs* or *rs* depending
-    on the input. The default version uses the gamma function unless
-    *n* is a small integer.
-
-    The *rs* version takes an optional *step* parameter for tuning
-    purposes (to use the default step length, pass zero).
+    These functions are aliases for :func:`arb_hypgeom_rising_ui`
+    and :func:`arb_hypgeom_rising`.
 
 .. function:: void arb_rising_fmpq_ui(arb_t z, const fmpq_t x, ulong n, slong prec)
 
@@ -1315,16 +1334,11 @@ Gamma function and factorials
     compared to *prec*, it is more efficient to convert *x* to an approximation
     and use :func:`arb_rising_ui`.
 
-.. function :: void arb_rising2_ui_bs(arb_t u, arb_t v, const arb_t x, ulong n, slong prec)
-
-.. function :: void arb_rising2_ui_rs(arb_t u, arb_t v, const arb_t x, ulong n, ulong step, slong prec)
-
 .. function :: void arb_rising2_ui(arb_t u, arb_t v, const arb_t x, ulong n, slong prec)
 
     Letting `u(x) = x (x+1) (x+2) \cdots (x+n-1)`, simultaneously compute
-    `u(x)` and `v(x) = u'(x)`, respectively using binary splitting,
-    rectangular splitting (with optional nonzero step length *step*
-    to override the default choice), and an automatic algorithm choice.
+    `u(x)` and `v(x) = u'(x)`.
+    This function is a wrapper of :func:`arb_hypgeom_rising_ui_jet`.
 
 .. function:: void arb_fac_ui(arb_t z, ulong n, slong prec)
 
@@ -1342,23 +1356,26 @@ Gamma function and factorials
     rising factorial as `{n \choose k} = (n-k+1)_k / k!`.
 
 .. function:: void arb_gamma(arb_t z, const arb_t x, slong prec)
-
-.. function:: void arb_gamma_fmpq(arb_t z, const fmpq_t x, slong prec)
-
-.. function:: void arb_gamma_fmpz(arb_t z, const fmpz_t x, slong prec)
+              void arb_gamma_fmpq(arb_t z, const fmpq_t x, slong prec)
+              void arb_gamma_fmpz(arb_t z, const fmpz_t x, slong prec)
 
     Computes the gamma function `z = \Gamma(x)`.
+
+    These functions are aliases for :func:`arb_hypgeom_gamma`,
+    :func:`arb_hypgeom_gamma_fmpq`, :func:`arb_hypgeom_gamma_fmpz`.
 
 .. function:: void arb_lgamma(arb_t z, const arb_t x, slong prec)
 
     Computes the logarithmic gamma function `z = \log \Gamma(x)`.
     The complex branch structure is assumed, so if `x \le 0`, the
     result is an indeterminate interval.
+    This function is an alias for :func:`arb_hypgeom_lgamma`.
 
 .. function:: void arb_rgamma(arb_t z, const arb_t x, slong prec)
 
     Computes the reciprocal gamma function `z = 1/\Gamma(x)`,
     avoiding division by zero at the poles of the gamma function.
+    This function is an alias for :func:`arb_hypgeom_rgamma`.
 
 .. function:: void arb_digamma(arb_t y, const arb_t x, slong prec)
 
@@ -1565,17 +1582,21 @@ Other special functions
     is described in detail in [Joh2015]_.
 
 .. function:: void arb_euler_number_fmpz(arb_t res, const fmpz_t n, slong prec)
+              void arb_euler_number_ui(arb_t res, ulong n, slong prec)
 
-.. function:: void arb_euler_number_ui(arb_t res, ulong n, slong prec)
-
-    Sets *res* to the Euler number `E_n`, which is defined by having
+    Sets *res* to the Euler number `E_n`, which is defined by
     the exponential generating function `1 / \cosh(x)`.
+    The result will be exact if `E_n` is exactly representable
+    at the requested precision.
 
-    The Euler product for the Dirichlet beta function
-    (:func:`_acb_dirichlet_euler_product_real_ui`) is used to compute
-    a numerical approximation. If *prec* is more than enough to represent
-    the result exactly, the exact value is automatically determined
-    from a lower-precision approximation.
+.. function:: void arb_fmpz_euler_number_ui_multi_mod(fmpz_t res, ulong n, double alpha)
+              void arb_fmpz_euler_number_ui(fmpz_t res, ulong n)
+
+    Computes the Euler number `E_n` as an exact integer. The default
+    algorithm uses a table lookup, the Dirichlet beta function or a
+    hybrid modular algorithm depending on the size of *n*.
+    The *multi_mod* algorithm accepts a tuning parameter *alpha* which
+    can be set to a negative value to use defaults.
 
 .. function:: void arb_partitions_fmpz(arb_t res, const fmpz_t n, slong prec)
 
@@ -1586,6 +1607,16 @@ Other special functions
     the leading term in the Hardy-Ramanujan asymptotic series is used
     together with an error bound. Otherwise, the exact value is computed
     and rounded.
+
+.. function:: void arb_primorial_nth_ui(arb_t res, ulong n, slong prec)
+
+    Sets *res* to the *nth* primorial, defined as the product of the
+    first *n* prime numbers. The running time is quasilinear in *n*.
+
+.. function:: void arb_primorial_ui(arb_t res, ulong n, slong prec)
+
+    Sets *res* to the primorial defined as the product of the positive
+    integers up to and including *n*. The running time is quasilinear in *n*.
 
 Internals for computing elementary functions
 -------------------------------------------------------------------------------

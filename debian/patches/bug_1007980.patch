@@ -1,0 +1,11 @@
+--- flint-arb.orig/arb_hypgeom/erf.c
++++ flint-arb/arb_hypgeom/erf.c
+@@ -97,6 +97,8 @@
+         dz = arf_get_d(arb_midref(z), ARF_RND_DOWN);
+         dz = fabs(dz);
+         u = -dz * dz + prec * LOG2 + log(dz);
++	if (dz < 1.0)
++	  	u = FLINT_MAX(u, 1e-6);
+         u = u / d_lambertw(u / (EXP1 * dz * dz));
+         N = u + 1;
+     }

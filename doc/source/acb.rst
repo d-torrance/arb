@@ -139,7 +139,11 @@ Basic manipulation
 
     Swaps *z* and *x* efficiently.
 
+.. function:: void acb_add_error_arf(acb_t x, const arf_t err)
+
 .. function:: void acb_add_error_mag(acb_t x, const mag_t err)
+
+.. function:: void acb_add_error_arb(acb_t x, const arb_t err)
 
     Adds *err* to the error bounds of both the real and imaginary
     parts of *x*, modifying *x* in-place.
@@ -522,10 +526,8 @@ Dot product
 -------------------------------------------------------------------------------
 
 .. function:: void acb_dot_precise(acb_t res, const acb_t s, int subtract, acb_srcptr x, slong xstep, acb_srcptr y, slong ystep, slong len, slong prec)
-
-.. function:: void acb_dot_simple(acb_t res, const acb_t s, int subtract, acb_srcptr x, slong xstep, acb_srcptr y, slong ystep, slong len, slong prec)
-
-.. function:: void acb_dot(acb_t res, const acb_t s, int subtract, acb_srcptr x, slong xstep, acb_srcptr y, slong ystep, slong len, slong prec)
+              void acb_dot_simple(acb_t res, const acb_t s, int subtract, acb_srcptr x, slong xstep, acb_srcptr y, slong ystep, slong len, slong prec)
+              void acb_dot(acb_t res, const acb_t s, int subtract, acb_srcptr x, slong xstep, acb_srcptr y, slong ystep, slong len, slong prec)
 
     Computes the dot product of the vectors *x* and *y*, setting
     *res* to `s + (-1)^{subtract} \sum_{i=0}^{len-1} x_i y_i`.
@@ -563,6 +565,17 @@ Dot product
     Computes an approximate dot product *without error bounds*.
     The radii of the inputs are ignored (only the midpoints are read)
     and only the midpoint of the output is written.
+
+.. function:: void acb_dot_ui(acb_t res, const acb_t initial, int subtract, acb_srcptr x, slong xstep, const ulong * y, slong ystep, slong len, slong prec)
+              void acb_dot_si(acb_t res, const acb_t initial, int subtract, acb_srcptr x, slong xstep, const slong * y, slong ystep, slong len, slong prec)
+              void acb_dot_uiui(acb_t res, const acb_t initial, int subtract, acb_srcptr x, slong xstep, const ulong * y, slong ystep, slong len, slong prec)
+              void acb_dot_siui(acb_t res, const acb_t initial, int subtract, acb_srcptr x, slong xstep, const ulong * y, slong ystep, slong len, slong prec)
+              void acb_dot_fmpz(acb_t res, const acb_t initial, int subtract, acb_srcptr x, slong xstep, const fmpz * y, slong ystep, slong len, slong prec)
+
+    Equivalent to :func:`acb_dot`, but with integers in the array *y*.
+    The *uiui* and *siui* versions take an array of double-limb integers
+    as input; the *siui* version assumes that these represent signed
+    integers in two's complement form.
 
 Mathematical constants
 -------------------------------------------------------------------------------
@@ -653,11 +666,11 @@ Exponentials and logarithms
 
 .. function:: void acb_exp_invexp(acb_t s, acb_t t, const acb_t z, slong prec)
 
-    Sets `v = \exp(z)` and `w = \exp(-z)`.
+    Sets `s = \exp(z)` and `t = \exp(-z)`.
 
 .. function:: void acb_expm1(acb_t res, const acb_t z, slong prec)
 
-    Computes `\exp(z)-1`, using an accurate method when `z \approx 0`.
+    Sets *res* to `\exp(z)-1`, using a more accurate method when `z \approx 0`.
 
 .. function:: void acb_log(acb_t y, const acb_t z, slong prec)
 
@@ -774,7 +787,7 @@ Hyperbolic functions
 
     Computes `\operatorname{sech}(z) = 1 / \cosh(z)`.
 
-.. function:: void acb_csch(acb_t res, const arb_t z, slong prec)
+.. function:: void acb_csch(acb_t res, const acb_t z, slong prec)
 
     Computes `\operatorname{csch}(z) = 1 / \sinh(z)`.
 
@@ -855,36 +868,18 @@ Lambert W function
 Rising factorials
 -------------------------------------------------------------------------------
 
-.. function:: void acb_rising_ui_bs(acb_t z, const acb_t x, ulong n, slong prec)
-
-.. function:: void acb_rising_ui_rs(acb_t z, const acb_t x, ulong n, ulong step, slong prec)
-
-.. function:: void acb_rising_ui_rec(acb_t z, const acb_t x, ulong n, slong prec)
-
 .. function:: void acb_rising_ui(acb_t z, const acb_t x, ulong n, slong prec)
-
-.. function:: void acb_rising(acb_t z, const acb_t x, const acb_t n, slong prec)
+              void acb_rising(acb_t z, const acb_t x, const acb_t n, slong prec)
 
     Computes the rising factorial `z = x (x+1) (x+2) \cdots (x+n-1)`.
-
-    The *bs* version uses binary splitting. The *rs* version uses rectangular
-    splitting. The *rec* version uses either *bs* or *rs* depending
-    on the input. The default version uses the gamma function unless
-    *n* is a small integer.
-
-    The *rs* version takes an optional *step* parameter for tuning
-    purposes (to use the default step length, pass zero).
-
-.. function :: void acb_rising2_ui_bs(acb_t u, acb_t v, const acb_t x, ulong n, slong prec)
-
-.. function :: void acb_rising2_ui_rs(acb_t u, acb_t v, const acb_t x, ulong n, ulong step, slong prec)
+    These functions are aliases for :func:`acb_hypgeom_rising_ui`
+    and :func:`acb_hypgeom_rising`.
 
 .. function :: void acb_rising2_ui(acb_t u, acb_t v, const acb_t x, ulong n, slong prec)
 
     Letting `u(x) = x (x+1) (x+2) \cdots (x+n-1)`, simultaneously compute
-    `u(x)` and `v(x) = u'(x)`, respectively using binary splitting,
-    rectangular splitting (with optional nonzero step length *step*
-    to override the default choice), and an automatic algorithm choice.
+    `u(x)` and `v(x) = u'(x)`.
+    This function is a wrapper of :func:`acb_hypgeom_rising_ui_jet`.
 
 .. function :: void acb_rising_ui_get_mag(mag_t bound, const acb_t x, ulong n)
 
@@ -898,15 +893,18 @@ Gamma function
 .. function:: void acb_gamma(acb_t y, const acb_t x, slong prec)
 
     Computes the gamma function `y = \Gamma(x)`.
+    This is an alias for :func:`acb_hypgeom_gamma`.
 
 .. function:: void acb_rgamma(acb_t y, const acb_t x, slong prec)
 
     Computes the reciprocal gamma function  `y = 1/\Gamma(x)`,
     avoiding division by zero at the poles of the gamma function.
+    This is an alias for :func:`acb_hypgeom_rgamma`.
 
 .. function:: void acb_lgamma(acb_t y, const acb_t x, slong prec)
 
     Computes the logarithmic gamma function `y = \log \Gamma(x)`.
+    This is an alias for :func:`acb_hypgeom_lgamma`.
 
     The branch cut of the logarithmic gamma function is placed on the
     negative half-axis, which means that
@@ -1171,6 +1169,10 @@ Vector functions
 .. function:: void _acb_vec_set_round(acb_ptr res, acb_srcptr vec, slong len, slong prec)
 
     Sets *res* to a copy of *vec*, rounding each entry to *prec* bits.
+
+.. function:: void _acb_vec_swap(acb_ptr vec1, acb_ptr vec2, slong len)
+
+    Swaps the entries of *vec1* and *vec2*.
 
 .. function:: void _acb_vec_neg(acb_ptr res, acb_srcptr vec, slong len)
 

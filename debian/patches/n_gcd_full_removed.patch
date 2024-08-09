@@ -1,0 +1,26 @@
+Description: n_gcd_full was obsolete and is now removed from flint
+Author: Julien Puydt
+Forwarded: https://github.com/fredrik-johansson/arb/issues/420
+
+--- flint-arb.orig/acb_modular/hilbert_class_poly.c
++++ flint-arb/acb_modular/hilbert_class_poly.c
+@@ -112,7 +112,7 @@
+ 
+         do
+         {
+-            if (ac % a == 0 && n_gcd_full(n_gcd(a, b), ac/a) == 1)
++            if (ac % a == 0 && n_gcd(n_gcd(a, b), ac/a) == 1)
+             {
+                 c = ac / a;
+ 
+--- flint-arb.orig/arb_fmpz_poly/gauss_period_minpoly.c
++++ flint-arb/arb_fmpz_poly/gauss_period_minpoly.c
+@@ -21,7 +21,7 @@
+     int done, real;
+ 
+     if (n == 0 || !n_is_prime(q) || ((q - 1) % n) != 0 ||
+-            n_gcd_full(n, (q - 1) / n) != 1)
++            n_gcd(n, (q - 1) / n) != 1)
+     {
+         fmpz_poly_zero(res);
+         return;
