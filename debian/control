@@ -4,7 +4,7 @@ Priority: optional
 Maintainer: Debian Science Maintainers <debian-science-maintainers@alioth-lists.debian.net>
 Uploaders: Julien Puydt <jpuydt@debian.org>
 Homepage: https://github.com/fredrik-johansson/arb
-Build-Depends: debhelper-compat (= 13),
+Build-Depends: debhelper-compat (= 11),
                libflint-dev (>= 2.5.2-17),
                libgmp-dev,
                libjs-jquery,
