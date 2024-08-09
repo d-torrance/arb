@@ -1,3 +1,14 @@
+flint-arb (1:2.19.0-1ppa1) bionic; urgency=medium
+
+  * PPA build for bionic and focal.
+  * debian/control
+    - Drop debhelper compatibility level to 11.
+    - Swap sphinx -> python3-sphinx in Build-Depends.
+  * debian/rules
+    - Use -f option when calling rm; no all .js files exist.
+
+ --
+
 flint-arb (1:2.19.0-1) unstable; urgency=medium
 
   * New upstream release.
