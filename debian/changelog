@@ -1,3 +1,9 @@
+flint-arb (1:2.22.1-3~bpo11+1) bullseye; urgency=medium
+
+  * Backport to bullseye.
+
+ -- Doug Torrance <dtorrance@debian.org>  Sat, 02 Nov 2024 20:57:24 -0400
+
 flint-arb (1:2.22.1-3ppa1) bionic; urgency=medium
 
   * PPA build for bionic and focal.
