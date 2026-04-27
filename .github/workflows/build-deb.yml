@@ -1,0 +1,48 @@
+name: Build Debian packages
+on:
+  push:
+
+jobs:
+  deb:
+    runs-on: ${{ matrix.os }}
+    container: debian:${{ matrix.release }}
+    strategy:
+      fail-fast: false
+      matrix:
+        release:
+          - bullseye
+#          - bookworm
+        os:
+#          - ubuntu-latest
+          - ubuntu-24.04-arm
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y autoconf automake git devscripts make \
+            libflint-dev libgmp-dev libjs-jquery libjs-underscore libmpfr-dev \
+            python3-sphinx wget
+      - name: Clone repository
+        run: |
+          git clone https://github.com/d-torrance/arb
+          cd arb
+          git checkout debian/${{ matrix.release }}
+      - name: Build package
+        run: |
+          wget https://snapshot.debian.org/archive/debian-debug/20220131T151405Z/pool/main/f/flint-arb/flint-arb_2.22.1.orig.tar.gz
+          cd arb
+          if test ${{ matrix.os }} = "ubuntu-latest"
+            then dpkg-buildpackage
+            else dpkg-buildpackage -B
+          fi
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: arb-debian-${{ matrix.release }}-${{ matrix.os }}
+          path: |
+            *.buildinfo
+            *.changes
+            *.deb
+            *.dsc
+            *.tar.*
